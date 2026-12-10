@@ -5,6 +5,7 @@ import { env } from './config/env.js';
 import { checkDbConnection } from './db/database.js';
 import authRoutes from './routes/auth.js';
 import storageRoutes from './routes/storage.js';
+import bookRoutes from './routes/books.js';
 
 const app = express();
 
@@ -14,6 +15,7 @@ app.use(express.json());
 
 app.use('/api/auth', authRoutes);
 app.use('/api/storage', storageRoutes);
+app.use('/api/books', bookRoutes);
 
 app.get('/api/health', async (_req, res) => {
   try {
