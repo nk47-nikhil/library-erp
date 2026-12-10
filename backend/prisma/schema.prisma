@@ -1,0 +1,150 @@
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["driverAdapters"]
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("TURSO_DATABASE_URL")
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  memberCode   String   @unique @map("member_code")
+  name         String
+  email        String?  @unique
+  phone        String?
+  passwordHash String   @map("password_hash")
+  role         String   // 'admin' | 'librarian' | 'faculty' | 'student'
+  department   String?
+  photoR2Key   String?  @map("photo_r2_key")
+  isActive     Boolean  @default(true) @map("is_active")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  borrowedTransactions Transaction[]     @relation("Borrower")
+  issuedTransactions   Transaction[]     @relation("Issuer")
+  reservations         Reservation[]
+  payments             Payment[]
+  digitalResources     DigitalResource[]
+  auditLogs            AuditLog[]
+
+  @@map("users")
+}
+
+model CirculationRule {
+  role       String @id // 'admin' | 'librarian' | 'faculty' | 'student'
+  maxBooks   Int    @map("max_books")
+  loanDays   Int    @map("loan_days")
+  finePerDay Int    @default(5) @map("fine_per_day")
+
+  @@map("circulation_rules")
+}
+
+model Book {
+  id           Int      @id @default(autoincrement())
+  isbn         String?
+  title        String
+  author       String
+  publisher    String?
+  category     String?
+  rackLocation String?  @map("rack_location")
+  coverR2Key   String?  @map("cover_r2_key")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  copies       BookCopy[]
+  reservations Reservation[]
+
+  @@map("books")
+}
+
+model BookCopy {
+  id          Int      @id @default(autoincrement())
+  bookId      Int      @map("book_id")
+  accessionNo String   @unique @map("accession_no")
+  barcode     String   @unique
+  status      String   @default("available") // 'available' | 'issued' | 'reserved' | 'damaged' | 'lost'
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  book         Book          @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  transactions Transaction[]
+
+  @@map("book_copies")
+}
+
+model Transaction {
+  id         Int       @id @default(autoincrement())
+  copyId     Int       @map("copy_id")
+  userId     Int       @map("user_id")
+  issuedBy   Int       @map("issued_by")
+  issueDate  DateTime  @default(now()) @map("issue_date")
+  dueDate    DateTime  @map("due_date")
+  returnDate DateTime? @map("return_date")
+  status     String    @default("active") // 'active' | 'returned' | 'overdue'
+  fineAmount Int       @default(0) @map("fine_amount")
+  fineStatus String    @default("none") @map("fine_status") // 'none' | 'pending' | 'paid' | 'waived'
+
+  copy     BookCopy  @relation(fields: [copyId], references: [id])
+  borrower User      @relation("Borrower", fields: [userId], references: [id])
+  issuer   User      @relation("Issuer", fields: [issuedBy], references: [id])
+  payments Payment[]
+
+  @@map("transactions")
+}
+
+model Reservation {
+  id        Int      @id @default(autoincrement())
+  bookId    Int      @map("book_id")
+  userId    Int      @map("user_id")
+  status    String   @default("waiting") // 'waiting' | 'ready' | 'fulfilled' | 'cancelled'
+  createdAt DateTime @default(now()) @map("created_at")
+
+  book Book @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("reservations")
+}
+
+model Payment {
+  id            Int      @id @default(autoincrement())
+  transactionId Int?     @map("transaction_id")
+  userId        Int      @map("user_id")
+  amount        Int
+  mode          String   // 'cash' | 'upi_online'
+  gatewayRef    String?  @map("gateway_ref")
+  receiptNo     String   @unique @map("receipt_no")
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  transaction Transaction? @relation(fields: [transactionId], references: [id])
+  user        User         @relation(fields: [userId], references: [id])
+
+  @@map("payments")
+}
+
+model DigitalResource {
+  id         Int      @id @default(autoincrement())
+  title      String
+  type       String   // 'ebook' | 'question_paper' | 'notes'
+  department String?
+  semester   String?
+  r2Key      String   @map("r2_key")
+  uploadedBy Int      @map("uploaded_by")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  uploader User @relation(fields: [uploadedBy], references: [id])
+
+  @@map("digital_resources")
+}
+
+model AuditLog {
+  id          Int      @id @default(autoincrement())
+  actorId     Int      @map("actor_id")
+  action      String
+  targetTable String?  @map("target_table")
+  targetId    Int?     @map("target_id")
+  reason      String?
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  actor User @relation(fields: [actorId], references: [id])
+
+  @@map("audit_logs")
+}
