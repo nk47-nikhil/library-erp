@@ -17,12 +17,30 @@ export function AuthProvider({ children }) {
       .finally(() => setLoading(false));
   }, []);
 
-  async function login(identifier, password) {
+  async function login(email, password) {
     const data = await apiFetch('/auth/login', {
       method: 'POST',
-      body: JSON.stringify({ identifier, password }),
+      body: JSON.stringify({ email, password }),
     });
     localStorage.setItem('token', data.token);
+    setUser(data.user);
+    return data.user;
+  }
+
+  async function signupLibrary(payload) {
+    const data = await apiFetch('/auth/signup-library', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+    localStorage.setItem('token', data.token);
+    if (!data.requiresPayment) {
+      setUser(data.user);
+    }
+    return data;
+  }
+
+  async function refreshUser() {
+    const data = await apiFetch('/auth/me');
     setUser(data.user);
     return data.user;
   }
@@ -33,7 +51,7 @@ export function AuthProvider({ children }) {
   }
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, logout }}>
+    <AuthContext.Provider value={{ user, loading, login, signupLibrary, refreshUser, logout }}>
       {children}
     </AuthContext.Provider>
   );

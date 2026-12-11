@@ -14,6 +14,13 @@ const devDefaults = {
   R2_ACCESS_KEY_ID: 'dev-r2-access-key',
   R2_SECRET_ACCESS_KEY: 'dev-r2-secret-key',
   R2_BUCKET_NAME: 'library-erp-media',
+  SMTP_HOST: 'smtp.gmail.com',
+  SMTP_PORT: '587',
+  SMTP_USER: 'dev@library.local',
+  SMTP_PASS: 'dev-smtp-pass',
+  SMTP_FROM: 'LibraryERP <dev@library.local>',
+  RAZORPAY_KEY_ID: 'dev-rzp-key-id',
+  RAZORPAY_KEY_SECRET: 'dev-rzp-key-secret',
 };
 
 const rawEnv = isProd
@@ -38,6 +45,13 @@ const envSchema = z
     R2_ACCESS_KEY_ID: z.string().min(1, 'R2_ACCESS_KEY_ID is required'),
     R2_SECRET_ACCESS_KEY: z.string().min(1, 'R2_SECRET_ACCESS_KEY is required'),
     R2_BUCKET_NAME: z.string().min(1, 'R2_BUCKET_NAME is required'),
+    SMTP_HOST: z.string().min(1, 'SMTP_HOST is required'),
+    SMTP_PORT: z.coerce.number().int().positive(),
+    SMTP_USER: z.string().min(1, 'SMTP_USER is required'),
+    SMTP_PASS: z.string().min(1, 'SMTP_PASS is required'),
+    SMTP_FROM: z.string().min(1, 'SMTP_FROM is required'),
+    RAZORPAY_KEY_ID: z.string().min(1, 'RAZORPAY_KEY_ID is required'),
+    RAZORPAY_KEY_SECRET: z.string().min(1, 'RAZORPAY_KEY_SECRET is required'),
   })
   .superRefine((data, ctx) => {
     if (!data.TURSO_DATABASE_URL.startsWith('file:') && !data.TURSO_AUTH_TOKEN) {
@@ -75,5 +89,16 @@ export const env = {
     accessKeyId: data.R2_ACCESS_KEY_ID,
     secretAccessKey: data.R2_SECRET_ACCESS_KEY,
     bucketName: data.R2_BUCKET_NAME,
+  },
+  smtp: {
+    host: data.SMTP_HOST,
+    port: data.SMTP_PORT,
+    user: data.SMTP_USER,
+    pass: data.SMTP_PASS,
+    from: data.SMTP_FROM,
+  },
+  razorpay: {
+    keyId: data.RAZORPAY_KEY_ID,
+    keySecret: data.RAZORPAY_KEY_SECRET,
   },
 };

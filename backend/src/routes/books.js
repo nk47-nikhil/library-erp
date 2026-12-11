@@ -16,8 +16,19 @@ const createBookSchema = z.object({
   copiesCount: z.coerce.number().int().min(1).max(100).default(1),
 });
 
-async function generateAccessionRange(tx, count) {
+const updateBookSchema = createBookSchema.omit({ copiesCount: true }).partial();
+
+function requireLibrary(req, res) {
+  if (!req.user.libraryId) {
+    res.status(403).json({ error: 'Library context required' });
+    return false;
+  }
+  return true;
+}
+
+async function generateAccessionRange(tx, libraryId, count) {
   const lastCopy = await tx.bookCopy.findFirst({
+    where: { libraryId },
     orderBy: { id: 'desc' },
     select: { id: true },
   });
@@ -28,7 +39,7 @@ async function generateAccessionRange(tx, count) {
   });
 }
 
-// GET /api/books/isbn/:isbn — Auto-fill metadata from OpenLibrary / Google Books
+// GET /api/books/isbn/:isbn
 router.get('/isbn/:isbn', authenticate, authorize('admin', 'librarian'), async (req, res) => {
   const isbn = req.params.isbn.replace(/[^0-9Xx]/g, '');
   if (!isbn) {
@@ -36,7 +47,6 @@ router.get('/isbn/:isbn', authenticate, authorize('admin', 'librarian'), async (
   }
 
   try {
-    // 1. Try OpenLibrary
     const olRes = await fetch(
       `https://openlibrary.org/api/books?bibkeys=ISBN:${isbn}&format=json&jscmd=data`
     );
@@ -54,7 +64,6 @@ router.get('/isbn/:isbn', authenticate, authorize('admin', 'librarian'), async (
       }
     }
 
-    // 2. Fallback to Google Books (better coverage for Indian textbooks)
     const gbRes = await fetch(`https://www.googleapis.com/books/v1/volumes?q=isbn:${isbn}`);
     if (gbRes.ok) {
       const gbData = await gbRes.json();
@@ -76,12 +85,15 @@ router.get('/isbn/:isbn', authenticate, authorize('admin', 'librarian'), async (
   }
 });
 
-// GET /api/books — Search & list books with live availability counts
+// GET /api/books — Scoped to req.user.libraryId
 router.get('/', authenticate, async (req, res) => {
+  if (!requireLibrary(req, res)) return;
+
   const q = typeof req.query.q === 'string' ? req.query.q.trim() : '';
   const category = typeof req.query.category === 'string' ? req.query.category.trim() : '';
 
   const where = {
+    libraryId: req.user.libraryId,
     ...(category ? { category } : {}),
     ...(q
       ? {
@@ -114,13 +126,14 @@ router.get('/', authenticate, async (req, res) => {
   res.json({ books: formatted });
 });
 
-// GET /api/books/:id — Single book + all copies
+// GET /api/books/:id
 router.get('/:id', authenticate, async (req, res) => {
+  if (!requireLibrary(req, res)) return;
   const id = Number(req.params.id);
   if (!Number.isInteger(id)) return res.status(400).json({ error: 'Invalid book ID' });
 
-  const book = await prisma.book.findUnique({
-    where: { id },
+  const book = await prisma.book.findFirst({
+    where: { id, libraryId: req.user.libraryId },
     include: { copies: { orderBy: { id: 'asc' } } },
   });
 
@@ -128,21 +141,24 @@ router.get('/:id', authenticate, async (req, res) => {
   res.json({ book });
 });
 
-// POST /api/books — Create book + physical copies
+// POST /api/books
 router.post('/', authenticate, authorize('admin', 'librarian'), async (req, res) => {
+  if (!requireLibrary(req, res)) return;
+
   const parsed = createBookSchema.safeParse(req.body);
   if (!parsed.success) {
     return res.status(400).json({ error: 'Invalid input', details: parsed.error.issues });
   }
 
   const { copiesCount, ...bookData } = parsed.data;
+  const libraryId = req.user.libraryId;
 
   const book = await prisma.$transaction(async (tx) => {
-    const created = await tx.book.create({ data: bookData });
-    const copies = await generateAccessionRange(tx, copiesCount);
+    const created = await tx.book.create({ data: { ...bookData, libraryId } });
+    const copies = await generateAccessionRange(tx, libraryId, copiesCount);
 
     await tx.bookCopy.createMany({
-      data: copies.map((c) => ({ ...c, bookId: created.id })),
+      data: copies.map((c) => ({ ...c, libraryId, bookId: created.id })),
     });
 
     return tx.book.findUnique({
@@ -154,24 +170,27 @@ router.post('/', authenticate, authorize('admin', 'librarian'), async (req, res)
   res.status(201).json({ book });
 });
 
-// POST /api/books/:id/copies — Add more physical copies to an existing book
+// POST /api/books/:id/copies
 router.post('/:id/copies', authenticate, authorize('admin', 'librarian'), async (req, res) => {
+  if (!requireLibrary(req, res)) return;
+
   const bookId = Number(req.params.id);
   const count = Number(req.body?.count || 1);
   if (!Number.isInteger(bookId) || !Number.isInteger(count) || count < 1 || count > 50) {
     return res.status(400).json({ error: 'Valid bookId and count (1-50) required' });
   }
 
-  const existing = await prisma.book.findUnique({ where: { id: bookId } });
+  const libraryId = req.user.libraryId;
+  const existing = await prisma.book.findFirst({ where: { id: bookId, libraryId } });
   if (!existing) return res.status(404).json({ error: 'Book not found' });
 
   const createdCopies = await prisma.$transaction(async (tx) => {
-    const copies = await generateAccessionRange(tx, count);
+    const copies = await generateAccessionRange(tx, libraryId, count);
     await tx.bookCopy.createMany({
-      data: copies.map((c) => ({ ...c, bookId })),
+      data: copies.map((c) => ({ ...c, libraryId, bookId })),
     });
     return tx.bookCopy.findMany({
-      where: { bookId },
+      where: { bookId, libraryId },
       orderBy: { id: 'asc' },
     });
   });
@@ -179,13 +198,46 @@ router.post('/:id/copies', authenticate, authorize('admin', 'librarian'), async 
   res.status(201).json({ copies: createdCopies });
 });
 
-// DELETE /api/books/:id — Delete book (only if no copy is currently issued)
-router.delete('/:id', authenticate, authorize('admin', 'librarian'), async (req, res) => {
+// PATCH /api/books/:id — Update book metadata
+router.patch('/:id', authenticate, authorize('admin', 'librarian'), async (req, res) => {
+  if (!requireLibrary(req, res)) return;
+
   const id = Number(req.params.id);
   if (!Number.isInteger(id)) return res.status(400).json({ error: 'Invalid book ID' });
 
+  const parsed = updateBookSchema.safeParse(req.body);
+  if (!parsed.success) {
+    return res.status(400).json({ error: 'Invalid input', details: parsed.error.issues });
+  }
+
+  const existing = await prisma.book.findFirst({
+    where: { id, libraryId: req.user.libraryId },
+  });
+  if (!existing) return res.status(404).json({ error: 'Book not found' });
+
+  const book = await prisma.book.update({
+    where: { id },
+    data: parsed.data,
+    include: { copies: true },
+  });
+
+  res.json({ book });
+});
+
+// DELETE /api/books/:id
+router.delete('/:id', authenticate, authorize('admin', 'librarian'), async (req, res) => {
+  if (!requireLibrary(req, res)) return;
+
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id)) return res.status(400).json({ error: 'Invalid book ID' });
+
+  const existing = await prisma.book.findFirst({
+    where: { id, libraryId: req.user.libraryId },
+  });
+  if (!existing) return res.status(404).json({ error: 'Book not found' });
+
   const issuedCount = await prisma.bookCopy.count({
-    where: { bookId: id, status: 'issued' },
+    where: { bookId: id, libraryId: req.user.libraryId, status: 'issued' },
   });
 
   if (issuedCount > 0) {

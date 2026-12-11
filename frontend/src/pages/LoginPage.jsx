@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { BookOpen, Eye, EyeOff, CheckCircle2, ShieldCheck } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { Eye, EyeOff, CheckCircle2, ShieldCheck } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import BrandLogo from '../components/BrandLogo';
 
 const highlights = [
   'Instant ISBN scan & barcode sticker printing',
@@ -13,7 +14,7 @@ export default function LoginPage() {
   const { login } = useAuth();
   const navigate = useNavigate();
 
-  const [identifier, setIdentifier] = useState('');
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
@@ -24,8 +25,8 @@ export default function LoginPage() {
     setError('');
     setSubmitting(true);
     try {
-      await login(identifier.trim(), password);
-      navigate('/', { replace: true });
+      await login(email.trim(), password);
+      navigate('/dashboard', { replace: true });
     } catch (err) {
       setError(err.message);
     } finally {
@@ -34,20 +35,15 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#f6f7fb]">
+    <div className="flex min-h-screen flex-col bg-[#eef2ee]">
       {/* Header */}
-      <header className="border-b border-slate-200/80 bg-white">
+      <header className="border-b border-emerald-950/10 bg-white/90 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-600 text-white shadow-xs">
-              <BookOpen className="h-5 w-5" />
-            </div>
-            <span className="text-base font-bold tracking-tight text-brand-950">
-              Library<span className="text-brand-600">ERP</span>
-            </span>
-          </div>
+          <Link to="/">
+            <BrandLogo darkText />
+          </Link>
 
-          <div className="flex items-center gap-2 rounded-full bg-brand-50 px-3 py-1.5 text-xs font-medium text-brand-700">
+          <div className="flex items-center gap-2 rounded-full bg-brand-50 px-3 py-1.5 text-xs font-semibold text-brand-700">
             <ShieldCheck className="h-3.5 w-3.5" />
             <span>Staff &amp; Student Portal</span>
           </div>
@@ -56,26 +52,31 @@ export default function LoginPage() {
 
       {/* Main Content */}
       <main className="flex flex-1 items-center justify-center px-4 py-8 sm:px-6 lg:py-12">
-        <div className="grid w-full max-w-5xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm lg:grid-cols-12">
-          {/* Left Purplish-Blue Brand Panel */}
-          <div className="flex flex-col justify-between bg-brand-950 p-6 text-white sm:p-8 lg:col-span-6 lg:p-10">
-            <div>
-              <span className="inline-block rounded-full bg-brand-900/90 px-3 py-1 text-xs font-medium text-brand-100 ring-1 ring-brand-500/30">
+        <div className="grid w-full max-w-5xl overflow-hidden rounded-3xl border border-emerald-950/10 bg-white shadow-xl shadow-brand-950/10 lg:grid-cols-12">
+          {/* Left Real Photo Panel with Emerald Overlay */}
+          <div className="relative flex flex-col justify-between overflow-hidden bg-brand-950 p-6 text-white sm:p-8 lg:col-span-6 lg:p-10">
+            <img
+              src="/hero-library.jpg"
+              alt="Modern library"
+              className="absolute inset-0 h-full w-full object-cover opacity-35"
+            />
+            <div className="relative z-10">
+              <span className="inline-block rounded-full bg-amber-400/20 px-3 py-1 text-xs font-semibold text-amber-300 ring-1 ring-amber-400/30">
                 Smart Library Management
               </span>
               <h1 className="mt-4 text-2xl font-bold tracking-tight sm:text-3xl">
                 Manage your entire library in one place.
               </h1>
-              <p className="mt-2.5 text-sm leading-relaxed text-brand-100/80">
+              <p className="mt-2.5 text-sm leading-relaxed text-emerald-100/85">
                 Built for modern campuses and reading rooms — fast counter checkouts,
                 real-time book availability, and effortless audit reports.
               </p>
             </div>
 
-            <ul className="mt-6 space-y-3 border-t border-white/10 pt-6 lg:mt-10">
+            <ul className="relative z-10 mt-6 space-y-3 border-t border-white/15 pt-6 lg:mt-10">
               {highlights.map((text) => (
-                <li key={text} className="flex items-start gap-2.5 text-sm text-brand-50">
-                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-brand-500" />
+                <li key={text} className="flex items-start gap-2.5 text-sm text-emerald-50">
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
                   <span>{text}</span>
                 </li>
               ))}
@@ -89,7 +90,7 @@ export default function LoginPage() {
                 Sign in to your account
               </h2>
               <p className="mt-1 text-sm text-slate-500">
-                Enter your Member ID or email to continue
+                Enter your email and password to continue
               </p>
             </div>
 
@@ -102,19 +103,19 @@ export default function LoginPage() {
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
                 <label
-                  htmlFor="identifier"
+                  htmlFor="email"
                   className="mb-1.5 block text-sm font-medium text-slate-700"
                 >
-                  Member ID or Email
+                  Email Address
                 </label>
                 <input
-                  id="identifier"
-                  type="text"
+                  id="email"
+                  type="email"
                   required
                   autoFocus
-                  placeholder="e.g. ADMIN001 or name@college.edu"
-                  value={identifier}
-                  onChange={(e) => setIdentifier(e.target.value)}
+                  placeholder="e.g. admin@library.local"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
                   className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20"
                 />
               </div>
@@ -156,17 +157,20 @@ export default function LoginPage() {
               </button>
             </form>
 
-            <p className="mt-6 text-center text-xs text-slate-400">
-              Forgot your password? Contact your library administrator.
+            <p className="mt-6 text-center text-xs text-slate-500">
+              New library owner?{' '}
+              <a href="/signup" className="font-semibold text-brand-600 hover:underline">
+                Create a free trial account
+              </a>
             </p>
           </div>
         </div>
       </main>
 
       {/* Footer */}
-      <footer className="border-t border-slate-200/80 bg-white py-4">
+      <footer className="border-t border-white/10 bg-brand-950 py-4 text-brand-100/70">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-4 text-xs text-slate-500 sm:flex-row sm:px-6">
-          <p>&copy; {new Date().getFullYear()} LibraryERP. All rights reserved.</p>
+          <p>&copy; {new Date().getFullYear()} LibraFlow. All rights reserved.</p>
           <p>Central Library Management System</p>
         </div>
       </footer>
