@@ -67,7 +67,7 @@ export default function DashboardPage() {
           sub: 'Across all libraries',
           badge: 'Synced',
           icon: Users,
-          bgGrad: 'from-white to-emerald-50/60',
+          bgGrad: 'from-white to-indigo-50/60',
           iconBg: 'bg-brand-700 text-white',
         },
         {
@@ -76,8 +76,8 @@ export default function DashboardPage() {
           sub: 'Platform catalog',
           badge: 'Live',
           icon: BookOpen,
-          bgGrad: 'from-white to-teal-50/60',
-          iconBg: 'bg-emerald-600 text-white',
+          bgGrad: 'from-white to-violet-50/60',
+          iconBg: 'bg-indigo-600 text-white',
         },
         {
           label: 'Active Loans',
@@ -105,8 +105,8 @@ export default function DashboardPage() {
           sub: 'Currently issued',
           badge: 'Live',
           icon: ArrowLeftRight,
-          bgGrad: 'from-white to-emerald-50/60',
-          iconBg: 'bg-emerald-600 text-white',
+          bgGrad: 'from-white to-indigo-50/60',
+          iconBg: 'bg-indigo-600 text-white',
         },
         {
           label: 'Overdue Books',
@@ -123,7 +123,7 @@ export default function DashboardPage() {
           sub: 'This month',
           badge: 'INR',
           icon: IndianRupee,
-          bgGrad: 'from-white to-teal-50/60',
+          bgGrad: 'from-white to-violet-50/60',
           iconBg: 'bg-brand-700 text-white',
         },
       ];
@@ -276,7 +276,7 @@ export default function DashboardPage() {
               <span className="rounded-full bg-amber-400/20 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-amber-300 ring-1 ring-amber-400/30">
                 {user?.library?.plan ? `${user.library.plan} Plan` : 'Super Admin'}
               </span>
-              <span className="h-2.5 w-2.5 rounded-full bg-emerald-400 ring-4 ring-emerald-400/20" />
+              <span className="h-2.5 w-2.5 rounded-full bg-indigo-400 ring-4 ring-indigo-400/20" />
             </div>
 
             <h2 className="mt-4 text-xl font-bold tracking-tight">
@@ -438,7 +438,7 @@ export default function DashboardPage() {
                     title: 'Digital Library',
                     desc: 'Question papers, notes & e-books',
                     icon: FileText,
-                    color: 'bg-emerald-50 text-emerald-600',
+                    color: 'bg-indigo-50 text-indigo-600',
                   },
                   ...(isStaff
                     ? [

@@ -75,7 +75,7 @@ export default function LoginPage() {
 
             <ul className="relative z-10 mt-6 space-y-3 border-t border-white/15 pt-6 lg:mt-10">
               {highlights.map((text) => (
-                <li key={text} className="flex items-start gap-2.5 text-sm text-emerald-50">
+                <li key={text} className="flex items-start gap-2.5 text-sm text-indigo-50">
                   <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
                   <span>{text}</span>
                 </li>

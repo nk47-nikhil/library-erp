@@ -96,11 +96,11 @@ export default function BillingPage() {
       <div className="rounded-2xl bg-gradient-to-r from-brand-950 via-brand-900 to-brand-700 p-6 text-white shadow-lg shadow-brand-950/15">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div>
-            <span className="inline-block rounded-full bg-white/10 px-3 py-1 text-xs font-semibold uppercase text-emerald-200">
+            <span className="inline-block rounded-full bg-white/10 px-3 py-1 text-xs font-semibold uppercase text-indigo-200">
               Current Plan: {lib?.plan || '...'}
             </span>
             <h2 className="mt-2 text-lg font-bold">{lib?.name || 'Your Library'}</h2>
-            <p className="text-xs text-emerald-200">
+            <p className="text-xs text-indigo-200">
               {lib?.plan === 'trial' && lib?.trialEndsAt
                 ? `Trial ends on ${new Date(lib.trialEndsAt).toLocaleDateString('en-IN')}`
                 : lib?.nextBillingAt
@@ -108,8 +108,8 @@ export default function BillingPage() {
                 : 'Active subscription'}
             </p>
           </div>
-          <div className="flex items-center gap-2 text-xs text-emerald-100">
-            <ShieldCheck className="h-4 w-4 text-emerald-400" />
+          <div className="flex items-center gap-2 text-xs text-indigo-100">
+            <ShieldCheck className="h-4 w-4 text-indigo-400" />
             <span>Secured by Razorpay</span>
           </div>
         </div>
@@ -220,7 +220,7 @@ export default function BillingPage() {
                     razorpay_signature: 'dev_sandbox_sig',
                   })
                 }
-                className="rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700"
+                className="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
               >
                 {verifyMutation.isPending ? 'Verifying...' : 'Simulate Success'}
               </button>
