@@ -4,7 +4,7 @@ export default function BrandLogo({ darkText = false }) {
       <img
         src="/logo.jpg"
         alt="LibraFlow"
-        className="h-9 w-9 shrink-0 rounded-xl object-cover shadow-xs ring-1 ring-emerald-950/15"
+        className="h-9 w-9 shrink-0 rounded-xl object-cover shadow-xs ring-1 ring-indigo-950/15"
       />
       <span
         className={`text-base font-bold tracking-tight ${

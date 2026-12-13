@@ -163,11 +163,11 @@ export default function CatalogPage() {
 
       {/* Content */}
       {isLoading ? (
-        <div className="rounded-2xl border border-emerald-950/10 bg-white shadow-sm shadow-brand-950/5 p-10 text-center text-sm text-slate-500">
+        <div className="rounded-2xl border border-indigo-950/10 bg-white shadow-sm shadow-brand-950/5 p-10 text-center text-sm text-slate-500">
           Loading catalog...
         </div>
       ) : books.length === 0 ? (
-        <div className="rounded-2xl border border-emerald-950/10 bg-white shadow-sm shadow-brand-950/5 p-10 text-center">
+        <div className="rounded-2xl border border-indigo-950/10 bg-white shadow-sm shadow-brand-950/5 p-10 text-center">
           <BookOpen className="mx-auto h-8 w-8 text-slate-300" />
           <p className="mt-3 text-sm font-medium text-slate-700">No books found</p>
           <p className="mt-1 text-xs text-slate-400">
@@ -177,9 +177,9 @@ export default function CatalogPage() {
       ) : (
         <>
           {/* Laptop Table */}
-          <div className="hidden overflow-hidden rounded-2xl border border-emerald-950/10 bg-white shadow-sm shadow-brand-950/5 md:block">
+          <div className="hidden overflow-hidden rounded-2xl border border-indigo-950/10 bg-white shadow-sm shadow-brand-950/5 md:block">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-emerald-950/10 bg-brand-50 text-xs font-semibold uppercase tracking-wide text-brand-950">
+              <thead className="border-b border-indigo-950/10 bg-brand-50 text-xs font-semibold uppercase tracking-wide text-brand-950">
                 <tr>
                   <th className="px-5 py-3.5">Book</th>
                   <th className="px-5 py-3.5">Category / Rack</th>
@@ -257,7 +257,7 @@ export default function CatalogPage() {
             {books.map((book) => (
               <div
                 key={book.id}
-                className="rounded-2xl border border-emerald-950/10 bg-white shadow-sm shadow-brand-950/5 p-4 space-y-3"
+                className="rounded-2xl border border-indigo-950/10 bg-white shadow-sm shadow-brand-950/5 p-4 space-y-3"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div>
@@ -319,7 +319,7 @@ export default function CatalogPage() {
       {/* Add Book Modal */}
       {showAdd && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-brand-950/50 p-4">
-          <div className="w-full max-w-lg rounded-2xl border border-emerald-950/10 bg-white p-6 shadow-2xl">
+          <div className="w-full max-w-lg rounded-2xl border border-indigo-950/10 bg-white p-6 shadow-2xl">
             <div className="flex items-center justify-between border-b border-slate-100 pb-4">
               <h2 className="text-lg font-semibold text-slate-900">
                 {editingBook ? 'Edit Book' : 'Add New Book'}
@@ -465,7 +465,7 @@ export default function CatalogPage() {
       {/* Copies Modal */}
       {selectedBook && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-brand-950/50 p-4">
-          <div className="w-full max-w-md rounded-2xl border border-emerald-950/10 bg-white p-6 shadow-2xl">
+          <div className="w-full max-w-md rounded-2xl border border-indigo-950/10 bg-white p-6 shadow-2xl">
             <div className="flex items-center justify-between border-b border-slate-100 pb-4">
               <div className="flex items-center gap-2">
                 <Layers className="h-4 w-4 text-brand-600" />

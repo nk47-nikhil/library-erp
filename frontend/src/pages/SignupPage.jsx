@@ -141,8 +141,8 @@ export default function SignupPage() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#eef2ee]">
-      <header className="border-b border-emerald-950/10 bg-white/90 backdrop-blur-md">
+    <div className="flex min-h-screen flex-col bg-[#f1f3fa]">
+      <header className="border-b border-indigo-950/10 bg-white/90 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
           <Link to="/">
             <BrandLogo darkText />
@@ -157,7 +157,7 @@ export default function SignupPage() {
       </header>
 
       <main className="flex flex-1 items-center justify-center px-4 py-8 sm:px-6">
-        <div className="grid w-full max-w-4xl overflow-hidden rounded-3xl border border-emerald-950/10 bg-white shadow-xl shadow-brand-950/10 lg:grid-cols-12">
+        <div className="grid w-full max-w-4xl overflow-hidden rounded-3xl border border-indigo-950/10 bg-white shadow-xl shadow-brand-950/10 lg:grid-cols-12">
           {/* Left Real Photo Panel */}
           <div className="relative flex flex-col justify-between overflow-hidden bg-brand-950 p-6 text-white sm:p-8 lg:col-span-5">
             <img
@@ -174,13 +174,13 @@ export default function SignupPage() {
                   ? `Activate your ${selectedPlan.toUpperCase()} workspace.`
                   : 'Launch your library in 30 seconds.'}
               </h2>
-              <p className="mt-2.5 text-sm leading-relaxed text-emerald-100/85">
+              <p className="mt-2.5 text-sm leading-relaxed text-indigo-100/85">
                 {isPaidPlan
                   ? 'Verify your email and complete payment via Razorpay to activate your full paid library immediately.'
                   : 'Get your own isolated catalog, barcode circulation, student CSV import, and one-click No-Dues certificates.'}
               </p>
             </div>
-            <p className="relative z-10 mt-6 border-t border-white/15 pt-4 text-xs text-emerald-100/80">
+            <p className="relative z-10 mt-6 border-t border-white/15 pt-4 text-xs text-indigo-100/80">
               {isPaidPlan ? 'Instant activation after Razorpay checkout' : 'No credit card required · Cancel anytime'}
             </p>
           </div>
@@ -367,7 +367,7 @@ export default function SignupPage() {
       {/* Dev Sandbox Modal for Paid Signup */}
       {sandboxOrder && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-brand-950/60 p-4">
-          <div className="w-full max-w-sm rounded-2xl border border-emerald-950/10 bg-white p-6 shadow-2xl space-y-4">
+          <div className="w-full max-w-sm rounded-2xl border border-indigo-950/10 bg-white p-6 shadow-2xl space-y-4">
             <h3 className="text-base font-bold text-slate-900">Complete Paid Plan Setup</h3>
             <p className="text-xs text-slate-600">
               Razorpay Dev Sandbox: Simulate ₹{sandboxOrder.amountInr} payment for{' '}
@@ -394,7 +394,7 @@ export default function SignupPage() {
         </div>
       )}
 
-      <footer className="border-t border-white/10 bg-brand-950 py-4 text-emerald-100/70">
+      <footer className="border-t border-white/10 bg-brand-950 py-4 text-indigo-100/70">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 text-xs sm:px-6">
           <span>&copy; {new Date().getFullYear()} LibraFlow</span>
           <span>Multi-Tenant Library SaaS</span>

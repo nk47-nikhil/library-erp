@@ -114,9 +114,9 @@ export default function LandingPage() {
   const plans = plansData?.plans?.length ? plansData.plans : defaultPlans;
 
   return (
-    <div className="min-h-screen bg-[#eef2ee] text-slate-900">
+    <div className="min-h-screen bg-[#f1f3fa] text-slate-900">
       {/* Clean Editorial Header */}
-      <header className="sticky top-0 z-30 border-b border-emerald-950/10 bg-white/90 backdrop-blur-md">
+      <header className="sticky top-0 z-30 border-b border-indigo-950/10 bg-white/90 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
           <Link to="/">
             <BrandLogo darkText />
@@ -173,7 +173,7 @@ export default function LandingPage() {
         </div>
 
         {menuOpen && (
-          <div className="border-t border-emerald-950/10 bg-white px-4 py-4 space-y-3 md:hidden">
+          <div className="border-t border-indigo-950/10 bg-white px-4 py-4 space-y-3 md:hidden">
             <a href="#features" onClick={() => setMenuOpen(false)} className="block py-1 text-sm font-medium text-slate-700">
               Features
             </a>
@@ -206,7 +206,7 @@ export default function LandingPage() {
       </header>
 
       {/* Editorial Hero with Real Photography */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-[#f8faf7] via-[#edf3ef] to-[#e1ece6] py-14 lg:py-20">
+      <section className="relative overflow-hidden bg-gradient-to-br from-[#f7f8fe] via-[#eef0fb] to-[#e3e6fa] py-14 lg:py-20">
         <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-12 px-4 sm:px-6 lg:grid-cols-12">
           <div className="animate-fade-up lg:col-span-6">
             <span className="inline-flex items-center gap-2 rounded-full border border-amber-200 bg-amber-50 px-3.5 py-1 text-xs font-semibold text-amber-800">
@@ -236,7 +236,7 @@ export default function LandingPage() {
               </Link>
               <Link
                 to="/login"
-                className="inline-flex items-center rounded-xl border border-emerald-950/15 bg-white px-6 py-3.5 text-sm font-semibold text-brand-950 shadow-xs hover:bg-brand-50 transition-colors"
+                className="inline-flex items-center rounded-xl border border-indigo-950/15 bg-white px-6 py-3.5 text-sm font-semibold text-brand-950 shadow-xs hover:bg-brand-50 transition-colors"
               >
                 Staff &amp; Student Login
               </Link>
@@ -266,7 +266,7 @@ export default function LandingPage() {
             </div>
 
             {/* Floating Stat Pill 1 */}
-            <div className="absolute -bottom-4 left-4 rounded-2xl border border-emerald-950/10 bg-white/95 px-4 py-3 shadow-xl backdrop-blur-md sm:left-6">
+            <div className="absolute -bottom-4 left-4 rounded-2xl border border-indigo-950/10 bg-white/95 px-4 py-3 shadow-xl backdrop-blur-md sm:left-6">
               <div className="flex items-center gap-3">
                 <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-600 text-white">
                   <BookOpen className="h-4 w-4" />
@@ -288,7 +288,7 @@ export default function LandingPage() {
       </section>
 
       {/* Audience / Category Strip */}
-      <div className="border-y border-emerald-950/10 bg-white py-5">
+      <div className="border-y border-indigo-950/10 bg-white py-5">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-3 px-4 sm:justify-between sm:px-6">
           <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
             Built For
@@ -301,7 +301,7 @@ export default function LandingPage() {
           ].map((tag) => (
             <span
               key={tag}
-              className="rounded-full border border-emerald-950/10 bg-[#f4f7f4] px-3.5 py-1.5 text-xs font-semibold text-brand-900"
+              className="rounded-full border border-indigo-950/10 bg-[#f4f5fc] px-3.5 py-1.5 text-xs font-semibold text-brand-900"
             >
               {tag}
             </span>
@@ -329,7 +329,7 @@ export default function LandingPage() {
             return (
               <div
                 key={f.title}
-                className="group rounded-2xl border border-emerald-950/10 bg-white p-6 shadow-sm shadow-brand-950/5 transition-all duration-200 hover:-translate-y-1 hover:border-brand-500/40 hover:shadow-lg"
+                className="group rounded-2xl border border-indigo-950/10 bg-white p-6 shadow-sm shadow-brand-950/5 transition-all duration-200 hover:-translate-y-1 hover:border-brand-500/40 hover:shadow-lg"
               >
                 <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-50 text-brand-600 ring-1 ring-brand-100 transition-colors group-hover:bg-brand-600 group-hover:text-white">
                   <Icon className="h-5 w-5" />
@@ -343,10 +343,10 @@ export default function LandingPage() {
       </section>
 
       {/* How It Works (With Real Librarian Photo) */}
-      <section id="workflow" className="border-y border-emerald-950/10 bg-white py-16 lg:py-20">
+      <section id="workflow" className="border-y border-indigo-950/10 bg-white py-16 lg:py-20">
         <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-12 px-4 sm:px-6 lg:grid-cols-12">
           <div className="lg:col-span-5">
-            <div className="overflow-hidden rounded-3xl border border-emerald-950/10 shadow-xl shadow-brand-950/10">
+            <div className="overflow-hidden rounded-3xl border border-indigo-950/10 shadow-xl shadow-brand-950/10">
               <img
                 src="/counter-library.jpg"
                 alt="Librarian at a modern library front desk"
@@ -370,7 +370,7 @@ export default function LandingPage() {
               {steps.map((s) => (
                 <div
                   key={s.num}
-                  className="flex items-start gap-4 rounded-2xl border border-emerald-950/10 bg-[#f5f8f5] p-5 transition-colors hover:bg-brand-50/60"
+                  className="flex items-start gap-4 rounded-2xl border border-indigo-950/10 bg-[#f4f5fc] p-5 transition-colors hover:bg-brand-50/60"
                 >
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-600 text-xs font-bold text-white shadow-xs">
                     {s.num}
@@ -396,7 +396,7 @@ export default function LandingPage() {
             <h2 className="mt-3 text-2xl font-bold tracking-tight sm:text-3xl">
               Simple SaaS Pricing
             </h2>
-            <p className="mt-2 text-sm text-emerald-100/80">
+            <p className="mt-2 text-sm text-indigo-100/80">
               Start with a 14-day free trial, upgrade only when your team is ready.
             </p>
           </div>
@@ -427,7 +427,7 @@ export default function LandingPage() {
                     </span>
                     <span
                       className={`text-xs font-medium ${
-                        plan.isPopular ? 'text-slate-500' : 'text-emerald-100/70'
+                        plan.isPopular ? 'text-slate-500' : 'text-indigo-100/70'
                       }`}
                     >
                       / {plan.durationDays} days
@@ -435,7 +435,7 @@ export default function LandingPage() {
                   </div>
                   <p
                     className={`mt-2 text-sm ${
-                      plan.isPopular ? 'text-slate-600' : 'text-emerald-100/80'
+                      plan.isPopular ? 'text-slate-600' : 'text-indigo-100/80'
                     }`}
                   >
                     {plan.description}
@@ -472,16 +472,16 @@ export default function LandingPage() {
       </section>
 
       {/* Convincing Multi-Column SaaS Footer */}
-      <footer className="border-t border-white/10 bg-[#031915] pt-14 pb-8 text-emerald-100/75">
+      <footer className="border-t border-white/10 bg-[#0b0a22] pt-14 pb-8 text-indigo-100/75">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <div className="grid grid-cols-1 gap-10 pb-10 sm:grid-cols-2 lg:grid-cols-12">
             <div className="lg:col-span-4 space-y-3">
               <BrandLogo />
-              <p className="text-xs leading-relaxed text-emerald-100/70 max-w-xs">
+              <p className="text-xs leading-relaxed text-indigo-100/70 max-w-xs">
                 The all-in-one cloud Library ERP built for Indian colleges, schools, and reading
                 rooms. Fast counter checkouts, digital notes, and automated billing.
               </p>
-              <span className="inline-block rounded-full border border-emerald-400/20 bg-emerald-950/60 px-3 py-1 text-[11px] font-medium text-emerald-300">
+              <span className="inline-block rounded-full border border-indigo-400/20 bg-indigo-950/60 px-3 py-1 text-[11px] font-medium text-indigo-300">
                 99.9% Uptime · Cloud Backed
               </span>
             </div>
@@ -514,7 +514,7 @@ export default function LandingPage() {
 
           <div className="flex flex-col items-center justify-between gap-3 border-t border-white/10 pt-6 text-xs sm:flex-row">
             <p>&copy; {new Date().getFullYear()} LibraFlow. All rights reserved.</p>
-            <p className="text-emerald-100/50">Built in India · Multi-Tenant Library ERP</p>
+            <p className="text-indigo-100/50">Built in India · Multi-Tenant Library ERP</p>
           </div>
         </div>
       </footer>

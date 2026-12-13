@@ -141,15 +141,15 @@ export default function LibrariesPage() {
       </div>
 
       {isLoading ? (
-        <div className="rounded-2xl border border-emerald-950/10 bg-white shadow-sm shadow-brand-950/5 p-10 text-center text-sm text-slate-500">
+        <div className="rounded-2xl border border-indigo-950/10 bg-white shadow-sm shadow-brand-950/5 p-10 text-center text-sm text-slate-500">
           Loading libraries...
         </div>
       ) : (
         <>
           {/* Laptop Table */}
-          <div className="hidden overflow-hidden rounded-2xl border border-emerald-950/10 bg-white shadow-sm shadow-brand-950/5 md:block">
+          <div className="hidden overflow-hidden rounded-2xl border border-indigo-950/10 bg-white shadow-sm shadow-brand-950/5 md:block">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-emerald-950/10 bg-brand-50 text-xs font-semibold uppercase tracking-wide text-brand-950">
+              <thead className="border-b border-indigo-950/10 bg-brand-50 text-xs font-semibold uppercase tracking-wide text-brand-950">
                 <tr>
                   <th className="px-5 py-3.5">Library</th>
                   <th className="px-5 py-3.5">Plan / Trial</th>
@@ -261,7 +261,7 @@ export default function LibrariesPage() {
                 <div
                   key={lib.id}
                   onClick={() => openDetails(lib)}
-                  className="cursor-pointer rounded-2xl border border-emerald-950/10 bg-white shadow-sm shadow-brand-950/5 p-4 space-y-3"
+                  className="cursor-pointer rounded-2xl border border-indigo-950/10 bg-white shadow-sm shadow-brand-950/5 p-4 space-y-3"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-center gap-2.5">
@@ -323,7 +323,7 @@ export default function LibrariesPage() {
       {/* Library Subscription Details Modal */}
       {selectedLib && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-brand-950/50 p-4">
-          <div className="w-full max-w-lg rounded-2xl border border-emerald-950/10 bg-white p-6 shadow-2xl">
+          <div className="w-full max-w-lg rounded-2xl border border-indigo-950/10 bg-white p-6 shadow-2xl">
             <div className="flex items-center justify-between border-b border-slate-100 pb-4">
               <div>
                 <h2 className="text-lg font-bold text-slate-900">{selectedLib.name}</h2>
@@ -341,7 +341,7 @@ export default function LibrariesPage() {
             </div>
 
             <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <div className="rounded-xl border border-emerald-950/10 bg-[#f4f7f4] p-3.5">
+              <div className="rounded-xl border border-indigo-950/10 bg-[#f4f5fc] p-3.5">
                 <p className="text-[11px] font-medium text-slate-500">Onboarded Date</p>
                 <p className="mt-1 flex items-center gap-1.5 text-sm font-semibold text-slate-900">
                   <Calendar className="h-4 w-4 text-brand-600" />
@@ -355,7 +355,7 @@ export default function LibrariesPage() {
                 </p>
               </div>
 
-              <div className="rounded-xl border border-emerald-950/10 bg-[#f4f7f4] p-3.5">
+              <div className="rounded-xl border border-indigo-950/10 bg-[#f4f5fc] p-3.5">
                 <p className="text-[11px] font-medium text-slate-500">
                   {selectedLib.plan === 'trial' ? 'Trial Ends On' : 'Next Payment Date'}
                 </p>
@@ -446,7 +446,7 @@ export default function LibrariesPage() {
       {/* Onboard Library Modal */}
       {showAdd && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-brand-950/50 p-4">
-          <div className="w-full max-w-lg rounded-2xl border border-emerald-950/10 bg-white p-6 shadow-2xl">
+          <div className="w-full max-w-lg rounded-2xl border border-indigo-950/10 bg-white p-6 shadow-2xl">
             <div className="flex items-center justify-between border-b border-slate-100 pb-4">
               <h2 className="text-lg font-semibold text-slate-900">Onboard New Library</h2>
               <button

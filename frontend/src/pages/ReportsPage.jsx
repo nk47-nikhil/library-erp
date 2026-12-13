@@ -75,7 +75,7 @@ export default function ReportsPage() {
       </div>
 
       {/* No-Dues Clearance Checker */}
-      <div className="rounded-2xl border border-emerald-950/10 bg-white shadow-sm shadow-brand-950/5 p-5 sm:p-6">
+      <div className="rounded-2xl border border-indigo-950/10 bg-white shadow-sm shadow-brand-950/5 p-5 sm:p-6">
         <div className="print:hidden">
           <h2 className="text-base font-semibold text-slate-900">One-Click No-Dues Certificate</h2>
           <p className="mt-0.5 text-xs text-slate-500">
@@ -168,7 +168,7 @@ export default function ReportsPage() {
           { label: 'Cash Fines', value: `₹${fines.cash ?? 0}` },
           { label: 'UPI Fines', value: `₹${fines.upi ?? 0}` },
         ].map((item) => (
-          <div key={item.label} className="rounded-2xl border border-emerald-950/10 bg-white shadow-sm shadow-brand-950/5 p-4 sm:p-5">
+          <div key={item.label} className="rounded-2xl border border-indigo-950/10 bg-white shadow-sm shadow-brand-950/5 p-4 sm:p-5">
             <p className="text-xs font-medium text-slate-500">{item.label}</p>
             <p className="mt-2 text-2xl font-bold text-slate-900 tabular-nums">
               {isLoading ? '...' : item.value}
@@ -179,7 +179,7 @@ export default function ReportsPage() {
 
       {/* Defaulters & Audit Logs */}
       <div className="print:hidden grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <div className="rounded-2xl border border-emerald-950/10 bg-white shadow-sm shadow-brand-950/5 p-5 sm:p-6">
+        <div className="rounded-2xl border border-indigo-950/10 bg-white shadow-sm shadow-brand-950/5 p-5 sm:p-6">
           <h2 className="text-base font-semibold text-slate-900">Overdue Defaulters</h2>
           {defaulters.length === 0 ? (
             <p className="mt-4 text-sm text-slate-400">No overdue books right now.</p>
@@ -215,7 +215,7 @@ export default function ReportsPage() {
           )}
         </div>
 
-        <div className="rounded-2xl border border-emerald-950/10 bg-white shadow-sm shadow-brand-950/5 p-5 sm:p-6">
+        <div className="rounded-2xl border border-indigo-950/10 bg-white shadow-sm shadow-brand-950/5 p-5 sm:p-6">
           <div className="flex items-center gap-2">
             <ShieldCheck className="h-4 w-4 text-brand-600" />
             <h2 className="text-base font-semibold text-slate-900">Staff Audit Log</h2>
@@ -245,7 +245,7 @@ export default function ReportsPage() {
       </div>
 
       {/* Barcode Check & Stock Verification */}
-      <div className="print:hidden rounded-2xl border border-emerald-950/10 bg-white shadow-sm shadow-brand-950/5 p-5 sm:p-6">
+      <div className="print:hidden rounded-2xl border border-indigo-950/10 bg-white shadow-sm shadow-brand-950/5 p-5 sm:p-6">
         <h2 className="text-base font-semibold text-slate-900">Barcode Check &amp; Stock Verification</h2>
         <p className="mt-0.5 text-xs text-slate-500">
           Enter one or more barcodes to verify their book &amp; shelf status.

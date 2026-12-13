@@ -51,7 +51,7 @@ export default function AppLayout() {
 
   function renderSidebar(expanded, isMobile = false) {
     return (
-      <div className="flex h-full flex-col bg-gradient-to-b from-brand-950 via-brand-900 to-[#041d18] text-white shadow-xl">
+      <div className="flex h-full flex-col bg-gradient-to-b from-brand-950 via-brand-900 to-[#0a0824] text-white shadow-xl">
         {/* Brand Header */}
         <div className="flex h-16 items-center justify-between border-b border-white/10 px-4">
           <div className="flex items-center gap-2.5 overflow-hidden">
@@ -142,7 +142,7 @@ export default function AppLayout() {
   }
 
   return (
-    <div className="min-h-screen bg-[#eef2ee]">
+    <div className="min-h-screen bg-[#f1f3fa]">
       {/* Desktop Hover-Expandable Stripe Sidebar */}
       <aside
         onMouseEnter={() => setHovered(true)}
@@ -173,7 +173,7 @@ export default function AppLayout() {
           hovered ? 'lg:pl-64' : 'lg:pl-[72px]'
         }`}
       >
-        <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-emerald-950/10 bg-white/90 backdrop-blur-md px-4 shadow-xs shadow-brand-950/5 lg:px-8">
+        <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-indigo-950/10 bg-white/90 backdrop-blur-md px-4 shadow-xs shadow-brand-950/5 lg:px-8">
           <div className="flex items-center gap-3">
             <button
               type="button"
@@ -183,7 +183,7 @@ export default function AppLayout() {
             >
               <Menu className="h-5 w-5" />
             </button>
-            <div className="flex items-center gap-2 rounded-xl border border-emerald-950/10 bg-brand-50/80 px-3 py-1.5">
+            <div className="flex items-center gap-2 rounded-xl border border-indigo-950/10 bg-brand-50/80 px-3 py-1.5">
               <Building2 className="h-4 w-4 shrink-0 text-brand-600" />
               <span className="truncate text-sm font-bold tracking-tight text-brand-950">
                 {user?.library?.name || 'Platform Super Admin'}
@@ -207,7 +207,7 @@ export default function AppLayout() {
           <Outlet />
         </main>
 
-        <footer className="border-t border-emerald-950/10 bg-white/80 px-4 py-3.5 text-xs text-slate-500 lg:px-8">
+        <footer className="border-t border-indigo-950/10 bg-white/80 px-4 py-3.5 text-xs text-slate-500 lg:px-8">
           <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-1 sm:flex-row">
             <span className="font-medium text-brand-950">
               LibraFlow · {user?.library?.name || 'Platform Super Admin'}

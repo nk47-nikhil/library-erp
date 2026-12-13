@@ -110,7 +110,7 @@ export default function PlansPage() {
       </div>
 
       {isLoading ? (
-        <div className="rounded-2xl border border-emerald-950/10 bg-white p-10 text-center text-sm text-slate-500">
+        <div className="rounded-2xl border border-indigo-950/10 bg-white p-10 text-center text-sm text-slate-500">
           Loading plans...
         </div>
       ) : (
@@ -118,7 +118,7 @@ export default function PlansPage() {
           {plans.map((plan) => (
             <div
               key={plan.id}
-              className="flex flex-col justify-between rounded-2xl border border-emerald-950/10 bg-white p-6 shadow-sm shadow-brand-950/5"
+              className="flex flex-col justify-between rounded-2xl border border-indigo-950/10 bg-white p-6 shadow-sm shadow-brand-950/5"
             >
               <div>
                 <div className="flex items-center justify-between gap-2">
@@ -168,7 +168,7 @@ export default function PlansPage() {
 
       {showModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-brand-950/50 p-4">
-          <div className="w-full max-w-lg rounded-2xl border border-emerald-950/10 bg-white p-6 shadow-2xl">
+          <div className="w-full max-w-lg rounded-2xl border border-indigo-950/10 bg-white p-6 shadow-2xl">
             <div className="flex items-center justify-between border-b border-slate-100 pb-4">
               <h2 className="text-lg font-semibold text-slate-900">
                 {editingPlan ? `Edit Plan: ${editingPlan.name}` : 'Propose New Plan'}

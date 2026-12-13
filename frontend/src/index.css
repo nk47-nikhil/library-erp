@@ -1,13 +1,13 @@
 @import "tailwindcss";
 
 @theme {
-  --color-brand-50: #e8f4f0;
-  --color-brand-100: #cbe5dd;
-  --color-brand-500: #198573;
-  --color-brand-600: #116456;
-  --color-brand-700: #0d4f44;
-  --color-brand-900: #09362e;
-  --color-brand-950: #05241f;
+  --color-brand-50: #eef2ff;
+  --color-brand-100: #e0e7ff;
+  --color-brand-500: #6366f1;
+  --color-brand-600: #4f46e5;
+  --color-brand-700: #4338ca;
+  --color-brand-900: #1e1b4b;
+  --color-brand-950: #0f0d2e;
 }
 
 @keyframes fadeUp {
@@ -24,8 +24,8 @@
 @layer base {
   body {
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-    background-color: #eef2ee;
-    color: #0f2924;
+    background-color: #f1f3fa;
+    color: #13112c;
     -webkit-font-smoothing: antialiased;
   }
 

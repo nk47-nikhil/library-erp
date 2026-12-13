@@ -149,11 +149,11 @@ export default function ResourcesPage() {
 
       {/* List */}
       {isLoading ? (
-        <div className="rounded-2xl border border-emerald-950/10 bg-white shadow-sm shadow-brand-950/5 p-10 text-center text-sm text-slate-500">
+        <div className="rounded-2xl border border-indigo-950/10 bg-white shadow-sm shadow-brand-950/5 p-10 text-center text-sm text-slate-500">
           Loading resources...
         </div>
       ) : resources.length === 0 ? (
-        <div className="rounded-2xl border border-emerald-950/10 bg-white shadow-sm shadow-brand-950/5 p-10 text-center">
+        <div className="rounded-2xl border border-indigo-950/10 bg-white shadow-sm shadow-brand-950/5 p-10 text-center">
           <FileText className="mx-auto h-8 w-8 text-slate-300" />
           <p className="mt-3 text-sm font-medium text-slate-700">No digital resources yet</p>
           <p className="mt-1 text-xs text-slate-400">
@@ -165,7 +165,7 @@ export default function ResourcesPage() {
           {resources.map((res) => (
             <div
               key={res.id}
-              className="flex flex-col justify-between rounded-2xl border border-emerald-950/10 bg-white shadow-sm shadow-brand-950/5 p-5 space-y-4"
+              className="flex flex-col justify-between rounded-2xl border border-indigo-950/10 bg-white shadow-sm shadow-brand-950/5 p-5 space-y-4"
             >
               <div>
                 <div className="flex items-start justify-between gap-2">
@@ -206,7 +206,7 @@ export default function ResourcesPage() {
       {/* Upload Modal */}
       {showAdd && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-brand-950/50 p-4">
-          <div className="w-full max-w-md rounded-2xl border border-emerald-950/10 bg-white p-6 shadow-2xl">
+          <div className="w-full max-w-md rounded-2xl border border-indigo-950/10 bg-white p-6 shadow-2xl">
             <div className="flex items-center justify-between border-b border-slate-100 pb-4">
               <h2 className="text-lg font-semibold text-slate-900">Upload Digital Resource</h2>
               <button

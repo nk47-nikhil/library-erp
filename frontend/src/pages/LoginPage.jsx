@@ -35,9 +35,9 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#eef2ee]">
+    <div className="flex min-h-screen flex-col bg-[#f1f3fa]">
       {/* Header */}
-      <header className="border-b border-emerald-950/10 bg-white/90 backdrop-blur-md">
+      <header className="border-b border-indigo-950/10 bg-white/90 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
           <Link to="/">
             <BrandLogo darkText />
@@ -52,7 +52,7 @@ export default function LoginPage() {
 
       {/* Main Content */}
       <main className="flex flex-1 items-center justify-center px-4 py-8 sm:px-6 lg:py-12">
-        <div className="grid w-full max-w-5xl overflow-hidden rounded-3xl border border-emerald-950/10 bg-white shadow-xl shadow-brand-950/10 lg:grid-cols-12">
+        <div className="grid w-full max-w-5xl overflow-hidden rounded-3xl border border-indigo-950/10 bg-white shadow-xl shadow-brand-950/10 lg:grid-cols-12">
           {/* Left Real Photo Panel with Emerald Overlay */}
           <div className="relative flex flex-col justify-between overflow-hidden bg-brand-950 p-6 text-white sm:p-8 lg:col-span-6 lg:p-10">
             <img
@@ -67,7 +67,7 @@ export default function LoginPage() {
               <h1 className="mt-4 text-2xl font-bold tracking-tight sm:text-3xl">
                 Manage your entire library in one place.
               </h1>
-              <p className="mt-2.5 text-sm leading-relaxed text-emerald-100/85">
+              <p className="mt-2.5 text-sm leading-relaxed text-indigo-100/85">
                 Built for modern campuses and reading rooms — fast counter checkouts,
                 real-time book availability, and effortless audit reports.
               </p>

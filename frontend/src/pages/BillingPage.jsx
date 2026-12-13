@@ -120,7 +120,7 @@ export default function BillingPage() {
         {(data?.plans || []).map((p) => (
           <div
             key={p.code}
-            className="flex flex-col justify-between rounded-2xl border border-emerald-950/10 bg-white p-6 shadow-sm shadow-brand-950/5"
+            className="flex flex-col justify-between rounded-2xl border border-indigo-950/10 bg-white p-6 shadow-sm shadow-brand-950/5"
           >
             <div>
               <div className="flex items-center justify-between">
@@ -151,8 +151,8 @@ export default function BillingPage() {
       </div>
 
       {/* Payment History */}
-      <div className="overflow-hidden rounded-2xl border border-emerald-950/10 bg-white shadow-sm shadow-brand-950/5">
-        <div className="border-b border-emerald-950/10 bg-brand-50/70 px-5 py-4">
+      <div className="overflow-hidden rounded-2xl border border-indigo-950/10 bg-white shadow-sm shadow-brand-950/5">
+        <div className="border-b border-indigo-950/10 bg-brand-50/70 px-5 py-4">
           <h2 className="text-base font-semibold text-brand-950">Payment History</h2>
         </div>
 
@@ -194,7 +194,7 @@ export default function BillingPage() {
       {/* Dev Sandbox Modal (only shown when rzp_test_ keys aren't set yet) */}
       {sandboxOrder && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-brand-950/50 p-4">
-          <div className="w-full max-w-sm rounded-2xl border border-emerald-950/10 bg-white p-6 shadow-2xl space-y-4">
+          <div className="w-full max-w-sm rounded-2xl border border-indigo-950/10 bg-white p-6 shadow-2xl space-y-4">
             <h3 className="text-base font-bold text-slate-900">Razorpay Dev Sandbox</h3>
             <p className="text-xs text-slate-500">
               No <code className="rounded bg-slate-100 px-1">rzp_test_...</code> key is set in{' '}

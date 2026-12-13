@@ -133,7 +133,7 @@ export default function CirculationPage() {
         {/* Issue Card */}
         <form
           onSubmit={handleIssue}
-          className="rounded-2xl border border-emerald-950/10 bg-white shadow-sm shadow-brand-950/5 p-5 sm:p-6 space-y-4"
+          className="rounded-2xl border border-indigo-950/10 bg-white shadow-sm shadow-brand-950/5 p-5 sm:p-6 space-y-4"
         >
           <div className="flex items-center gap-2.5">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
@@ -182,7 +182,7 @@ export default function CirculationPage() {
         {/* Return Card */}
         <form
           onSubmit={handleReturn}
-          className="rounded-2xl border border-emerald-950/10 bg-white shadow-sm shadow-brand-950/5 p-5 sm:p-6 space-y-4"
+          className="rounded-2xl border border-indigo-950/10 bg-white shadow-sm shadow-brand-950/5 p-5 sm:p-6 space-y-4"
         >
           <div className="flex items-center gap-2.5">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
@@ -240,19 +240,19 @@ export default function CirculationPage() {
 
       {/* Transactions List */}
       {isLoading ? (
-        <div className="rounded-2xl border border-emerald-950/10 bg-white shadow-sm shadow-brand-950/5 p-8 text-center text-sm text-slate-500">
+        <div className="rounded-2xl border border-indigo-950/10 bg-white shadow-sm shadow-brand-950/5 p-8 text-center text-sm text-slate-500">
           Loading transactions...
         </div>
       ) : transactions.length === 0 ? (
-        <div className="rounded-2xl border border-emerald-950/10 bg-white shadow-sm shadow-brand-950/5 p-8 text-center text-sm text-slate-500">
+        <div className="rounded-2xl border border-indigo-950/10 bg-white shadow-sm shadow-brand-950/5 p-8 text-center text-sm text-slate-500">
           No transactions in this view.
         </div>
       ) : (
         <>
           {/* Laptop Table */}
-          <div className="hidden overflow-hidden rounded-2xl border border-emerald-950/10 bg-white shadow-sm shadow-brand-950/5 md:block">
+          <div className="hidden overflow-hidden rounded-2xl border border-indigo-950/10 bg-white shadow-sm shadow-brand-950/5 md:block">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-emerald-950/10 bg-brand-50 text-xs font-semibold uppercase tracking-wide text-brand-950">
+              <thead className="border-b border-indigo-950/10 bg-brand-50 text-xs font-semibold uppercase tracking-wide text-brand-950">
                 <tr>
                   <th className="px-5 py-3.5">Book &amp; Barcode</th>
                   <th className="px-5 py-3.5">Member</th>
@@ -323,7 +323,7 @@ export default function CirculationPage() {
             {transactions.map((t) => (
               <div
                 key={t.id}
-                className="rounded-2xl border border-emerald-950/10 bg-white shadow-sm shadow-brand-950/5 p-4 space-y-2.5"
+                className="rounded-2xl border border-indigo-950/10 bg-white shadow-sm shadow-brand-950/5 p-4 space-y-2.5"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div>
