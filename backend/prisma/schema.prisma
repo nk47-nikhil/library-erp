@@ -75,7 +75,7 @@ model StudentSubscription {
   startsAt          DateTime @map("starts_at")
   endsAt            DateTime @map("ends_at")
   status            String   @default("active") // 'pending' | 'active' | 'expired' | 'cancelled'
-  paymentMode       String   @default("razorpay") // 'razorpay' | 'cash' | 'upi' | 'sandbox'
+  paymentMode       String   @default("razorpay") @map("payment_mode") // 'razorpay' | 'cash' | 'upi' | 'sandbox'
   razorpayOrderId   String?  @unique @map("razorpay_order_id")
   razorpayPaymentId String?  @map("razorpay_payment_id")
   receiptNo         String   @unique @map("receipt_no")
