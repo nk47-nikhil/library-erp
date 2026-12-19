@@ -27,15 +27,13 @@ export function AuthProvider({ children }) {
     return data.user;
   }
 
-  async function signupLibrary(payload) {
-    const data = await apiFetch('/auth/signup-library', {
+  async function signupStudent(payload) {
+    const data = await apiFetch('/auth/signup-student', {
       method: 'POST',
       body: JSON.stringify(payload),
     });
     localStorage.setItem('token', data.token);
-    if (!data.requiresPayment) {
-      setUser(data.user);
-    }
+    setUser(data.user);
     return data;
   }
 
@@ -51,7 +49,7 @@ export function AuthProvider({ children }) {
   }
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, signupLibrary, refreshUser, logout }}>
+    <AuthContext.Provider value={{ user, loading, login, signupStudent, refreshUser, logout }}>
       {children}
     </AuthContext.Provider>
   );

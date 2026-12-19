@@ -6,183 +6,151 @@ import { authenticate, authorize } from '../middleware/auth.js';
 
 const router = Router();
 
-const memberSchema = z.object({
-  memberCode: z.string().trim().min(2),
+const createStudentSchema = z.object({
   name: z.string().trim().min(2),
-  email: z.string().trim().email('Valid email is required'),
-  phone: z.string().trim().min(10).optional().or(z.literal('')),
+  email: z.string().trim().email(),
+  phone: z.string().trim().optional(),
   password: z.string().min(6).optional(),
-  role: z.enum(['admin', 'librarian', 'faculty', 'student']).default('student'),
-  department: z.string().trim().optional(),
+  seatNo: z.string().trim().optional(),
+  shift: z.string().trim().optional(),
 });
 
-const bulkSchema = z.object({
-  members: z.array(memberSchema).min(1).max(500),
+const updateStudentSchema = z.object({
+  name: z.string().trim().min(2).optional(),
+  phone: z.string().trim().optional(),
+  seatNo: z.string().trim().nullable().optional(),
+  shift: z.string().trim().nullable().optional(),
+  isActive: z.boolean().optional(),
 });
 
-function requireLibrary(req, res) {
-  if (!req.user.libraryId) {
-    res.status(403).json({ error: 'Library context required' });
-    return false;
-  }
-  return true;
-}
+// GET /api/members — Admin views all students + their latest subscription
+router.get('/', authenticate, authorize('admin'), async (req, res) => {
+  const search = (req.query.search || '').toString().trim().toLowerCase();
+  const now = new Date();
+  const in7Days = new Date(now.getTime() + 7 * 86400000);
 
-// GET /api/members — Search & list members in this library
-router.get('/', authenticate, authorize('admin', 'librarian'), async (req, res) => {
-  if (!requireLibrary(req, res)) return;
-
-  const q = typeof req.query.q === 'string' ? req.query.q.trim() : '';
-  const role = typeof req.query.role === 'string' ? req.query.role.trim() : '';
-
-  const where = {
-    libraryId: req.user.libraryId,
-    ...(role ? { role } : {}),
-    ...(q
-      ? {
-          OR: [
-            { name: { contains: q } },
-            { memberCode: { contains: q } },
-            { email: { contains: q } },
-            { department: { contains: q } },
-          ],
-        }
-      : {}),
-  };
-
-  const members = await prisma.user.findMany({
-    where,
-    orderBy: { id: 'desc' },
+  const students = await prisma.user.findMany({
+    where: { role: 'student' },
+    orderBy: { createdAt: 'desc' },
     select: {
       id: true,
       memberCode: true,
       name: true,
       email: true,
       phone: true,
-      role: true,
-      department: true,
+      seatNo: true,
+      shift: true,
       isActive: true,
       createdAt: true,
-      _count: {
-        select: {
-          borrowedTransactions: {
-            where: { status: { in: ['active', 'overdue'] } },
-          },
-        },
+      subscriptions: {
+        where: { status: { not: 'pending' } },
+        orderBy: { endsAt: 'desc' },
+        take: 1,
       },
     },
   });
 
-  const formatted = members.map(({ _count, ...m }) => ({
-    ...m,
-    activeLoans: _count.borrowedTransactions,
-  }));
+  const enriched = students.map((s) => {
+    const latest = s.subscriptions[0] || null;
+    let subscriptionStatus = 'none';
+    if (latest) {
+      const end = new Date(latest.endsAt);
+      if (latest.status === 'active' && end >= now) {
+        subscriptionStatus = end <= in7Days ? 'expiring' : 'active';
+      } else {
+        subscriptionStatus = 'expired';
+      }
+    }
+    return {
+      ...s,
+      latestSubscription: latest,
+      subscriptionStatus,
+    };
+  });
 
-  res.json({ members: formatted });
+  const filtered = search
+    ? enriched.filter(
+        (m) =>
+          m.name.toLowerCase().includes(search) ||
+          (m.email && m.email.toLowerCase().includes(search)) ||
+          m.memberCode.toLowerCase().includes(search) ||
+          (m.seatNo && m.seatNo.toLowerCase().includes(search))
+      )
+    : enriched;
+
+  res.json({ members: filtered });
 });
 
-// POST /api/members — Add 1 member
-router.post('/', authenticate, authorize('admin', 'librarian'), async (req, res) => {
-  if (!requireLibrary(req, res)) return;
-
-  const parsed = memberSchema.safeParse(req.body);
+// POST /api/members — Admin manually registers a student
+router.post('/', authenticate, authorize('admin'), async (req, res) => {
+  const parsed = createStudentSchema.safeParse(req.body);
   if (!parsed.success) {
-    return res.status(400).json({ error: 'Invalid input', details: parsed.error.issues });
+    return res.status(400).json({ error: 'Invalid student input', details: parsed.error.issues });
   }
 
   const data = parsed.data;
-  const passwordHash = await bcrypt.hash(data.password || data.memberCode, 10);
-
-  try {
-    const member = await prisma.user.create({
-      data: {
-        libraryId: req.user.libraryId,
-        memberCode: data.memberCode,
-        name: data.name,
-        email: data.email.toLowerCase(),
-        phone: data.phone || null,
-        passwordHash,
-        role: data.role,
-        department: data.department || null,
-      },
-      select: {
-        id: true,
-        memberCode: true,
-        name: true,
-        email: true,
-        phone: true,
-        role: true,
-        department: true,
-        isActive: true,
-      },
-    });
-    res.status(201).json({ member });
-  } catch (err) {
-    if (err.code === 'P2002') {
-      return res.status(409).json({ error: 'Member ID or email already exists' });
-    }
-    res.status(500).json({ error: 'Failed to create member' });
-  }
-});
-
-// POST /api/members/bulk — Bulk import members (skips duplicates)
-router.post('/bulk', authenticate, authorize('admin', 'librarian'), async (req, res) => {
-  if (!requireLibrary(req, res)) return;
-
-  const parsed = bulkSchema.safeParse(req.body);
-  if (!parsed.success) {
-    return res.status(400).json({ error: 'Invalid bulk payload', details: parsed.error.issues });
+  const email = data.email.toLowerCase();
+  const existing = await prisma.user.findUnique({ where: { email } });
+  if (existing) {
+    return res.status(409).json({ error: 'A student with this email already exists' });
   }
 
-  let createdCount = 0;
-  let skippedCount = 0;
-  const errors = [];
+  const library = await prisma.library.findFirst({ orderBy: { id: 'asc' } });
+  const count = await prisma.user.count({ where: { role: 'student' } });
+  const memberCode = `STU-${String(count + 101).padStart(3, '0')}`;
+  const passwordHash = await bcrypt.hash(data.password || memberCode, 10);
 
-  for (const item of parsed.data.members) {
-    try {
-      const passwordHash = await bcrypt.hash(item.password || item.memberCode, 10);
-      await prisma.user.create({
-        data: {
-          libraryId: req.user.libraryId,
-          memberCode: item.memberCode,
-          name: item.name,
-          email: item.email.toLowerCase(),
-          phone: item.phone || null,
-          passwordHash,
-          role: item.role,
-          department: item.department || null,
-        },
-      });
-      createdCount += 1;
-    } catch (err) {
-      skippedCount += 1;
-      errors.push({
-        memberCode: item.memberCode,
-        reason: err.code === 'P2002' ? 'Duplicate' : 'Failed',
-      });
-    }
-  }
-
-  res.status(201).json({ createdCount, skippedCount, errors });
-});
-
-// PATCH /api/members/:id/status — Activate or suspend a member
-router.patch('/:id/status', authenticate, authorize('admin', 'librarian'), async (req, res) => {
-  if (!requireLibrary(req, res)) return;
-
-  const id = Number(req.params.id);
-  const isActive = Boolean(req.body?.isActive);
-  if (!Number.isInteger(id)) return res.status(400).json({ error: 'Invalid member ID' });
-
-  const existing = await prisma.user.findFirst({
-    where: { id, libraryId: req.user.libraryId },
+  const member = await prisma.user.create({
+    data: {
+      libraryId: library?.id || null,
+      memberCode,
+      name: data.name,
+      email,
+      phone: data.phone || null,
+      passwordHash,
+      role: 'student',
+      seatNo: data.seatNo || null,
+      shift: data.shift || null,
+    },
+    select: {
+      id: true,
+      memberCode: true,
+      name: true,
+      email: true,
+      phone: true,
+      seatNo: true,
+      shift: true,
+      isActive: true,
+      createdAt: true,
+    },
   });
-  if (!existing) return res.status(404).json({ error: 'Member not found' });
+
+  res.status(201).json({ member });
+});
+
+// PATCH /api/members/:id — Admin updates seat, shift, phone, or active status
+router.patch('/:id', authenticate, authorize('admin'), async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id)) return res.status(400).json({ error: 'Invalid student ID' });
+
+  const parsed = updateStudentSchema.safeParse(req.body);
+  if (!parsed.success) {
+    return res.status(400).json({ error: 'Invalid update input' });
+  }
 
   const member = await prisma.user.update({
     where: { id },
-    data: { isActive },
-    select: { id: true, memberCode: true, name: true, isActive: true },
+    data: parsed.data,
+    select: {
+      id: true,
+      memberCode: true,
+      name: true,
+      email: true,
+      phone: true,
+      seatNo: true,
+      shift: true,
+      isActive: true,
+    },
   });
 
   res.json({ member });

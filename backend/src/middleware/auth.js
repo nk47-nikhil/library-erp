@@ -11,29 +11,16 @@ export async function authenticate(req, res, next) {
   const token = header.slice(7);
   try {
     const payload = jwt.verify(token, env.jwtSecret);
+    const user = await prisma.user.findUnique({
+      where: { id: payload.id },
+      select: { id: true, libraryId: true, memberCode: true, role: true, isActive: true },
+    });
 
-    if (payload.libraryId) {
-      const lib = await prisma.library.findUnique({
-        where: { id: payload.libraryId },
-        select: { isActive: true, plan: true, trialEndsAt: true },
-      });
-
-      const isBillingRoute = req.originalUrl.startsWith('/api/billing');
-      if (lib && lib.plan === 'pending_payment' && isBillingRoute) {
-        req.user = payload;
-        return next();
-      }
-
-      if (!lib || !lib.isActive) {
-        return res.status(403).json({ error: 'Library account is suspended or pending payment.' });
-      }
-
-      if (lib.plan === 'trial' && lib.trialEndsAt && new Date(lib.trialEndsAt) < new Date()) {
-        return res.status(403).json({ error: 'Free trial expired. Please upgrade to a paid plan.' });
-      }
+    if (!user || !user.isActive) {
+      return res.status(403).json({ error: 'Account is suspended or inactive.' });
     }
 
-    req.user = payload; // { id, libraryId, memberCode, role }
+    req.user = user;
     next();
   } catch {
     return res.status(401).json({ error: 'Invalid or expired token' });

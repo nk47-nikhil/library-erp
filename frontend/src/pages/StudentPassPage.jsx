@@ -1,0 +1,332 @@
+import { useEffect, useState } from 'react';
+import { BadgeCheck, Calendar, CheckCircle2, CreditCard, RefreshCw, ShieldCheck } from 'lucide-react';
+import { apiFetch } from '../lib/api';
+import { useAuth } from '../context/AuthContext';
+
+function loadRazorpayScript() {
+  return new Promise((resolve) => {
+    if (window.Razorpay) return resolve(true);
+    const s = document.createElement('script');
+    s.src = 'https://checkout.razorpay.com/v1/checkout.js';
+    s.onload = () => resolve(true);
+    s.onerror = () => resolve(false);
+    document.body.appendChild(s);
+  });
+}
+
+export default function StudentPassPage() {
+  const { user, refreshUser } = useAuth();
+  const [activeSub, setActiveSub] = useState(null);
+  const [history, setHistory] = useState([]);
+  const [plans, setPlans] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [payingPlanId, setPayingPlanId] = useState(null);
+  const [sandboxOrder, setSandboxOrder] = useState(null);
+  const [msg, setMsg] = useState('');
+  const [error, setError] = useState('');
+
+  async function loadData() {
+    try {
+      const [myData, planData] = await Promise.all([
+        apiFetch('/subscriptions/my'),
+        apiFetch('/plans/public'),
+      ]);
+      setActiveSub(myData.activeSubscription);
+      setHistory(myData.history || []);
+      setPlans(planData.plans || []);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    Promise.all([apiFetch('/subscriptions/my'), apiFetch('/plans/public')])
+      .then(([myData, planData]) => {
+        setActiveSub(myData.activeSubscription);
+        setHistory(myData.history || []);
+        setPlans(planData.plans || []);
+      })
+      .catch((err) => setError(err.message))
+      .finally(() => setLoading(false));
+  }, []);
+
+  async function handleBuyPlan(plan) {
+    setError('');
+    setMsg('');
+    setPayingPlanId(plan.id);
+    try {
+      const order = await apiFetch('/subscriptions/create-order', {
+        method: 'POST',
+        body: JSON.stringify({ planId: plan.id }),
+      });
+
+      if (order.mode === 'sandbox') {
+        setSandboxOrder(order);
+        setPayingPlanId(null);
+        return;
+      }
+
+      const loaded = await loadRazorpayScript();
+      if (!loaded) {
+        setError('Could not load Razorpay checkout.');
+        setPayingPlanId(null);
+        return;
+      }
+
+      const rzp = new window.Razorpay({
+        key: order.keyId,
+        amount: order.amount,
+        currency: order.currency,
+        name: user?.library?.name || 'LibraFlow Reading Room',
+        description: `${plan.name} (${plan.durationDays} days)`,
+        order_id: order.orderId,
+        prefill: { name: user?.name, email: user?.email, contact: user?.phone },
+        theme: { color: '#4f46e5' },
+        handler: async (res) => {
+          await apiFetch('/subscriptions/verify', {
+            method: 'POST',
+            body: JSON.stringify({
+              razorpayOrderId: res.razorpay_order_id,
+              razorpayPaymentId: res.razorpay_payment_id,
+              razorpaySignature: res.razorpay_signature,
+            }),
+          });
+          setMsg(`${plan.name} activated!`);
+          await refreshUser();
+          await loadData();
+        },
+      });
+      rzp.open();
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setPayingPlanId(null);
+    }
+  }
+
+  async function handleSandboxConfirm() {
+    if (!sandboxOrder) return;
+    setError('');
+    try {
+      await apiFetch('/subscriptions/verify', {
+        method: 'POST',
+        body: JSON.stringify({ razorpayOrderId: sandboxOrder.orderId }),
+      });
+      setSandboxOrder(null);
+      setMsg(`${sandboxOrder.plan.name} activated!`);
+      await refreshUser();
+      await loadData();
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
+  const daysLeft = activeSub
+    ? Math.max(0, Math.ceil((new Date(activeSub.endsAt) - new Date()) / 86400000))
+    : 0;
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-2xl font-bold text-brand-950">My Study Pass</h1>
+        <p className="text-sm text-slate-500">
+          Show this digital pass at the library desk and renew anytime.
+        </p>
+      </div>
+
+      {msg && (
+        <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800">
+          {msg}
+        </div>
+      )}
+      {error && (
+        <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          {error}
+        </div>
+      )}
+
+      {/* Digital Study Pass Card */}
+      <div className="grid gap-6 lg:grid-cols-12">
+        <div className="rounded-3xl bg-gradient-to-br from-brand-950 via-brand-900 to-brand-700 p-6 text-white shadow-xl lg:col-span-6">
+          <div className="flex items-start justify-between">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wider text-indigo-200">
+                {user?.library?.name || 'LibraFlow Reading Room'}
+              </p>
+              <h2 className="mt-1 text-2xl font-bold">{user?.name}</h2>
+              <p className="text-xs text-indigo-200">{user?.memberCode} · {user?.email}</p>
+            </div>
+            <span
+              className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-bold ${
+                activeSub
+                  ? 'bg-emerald-400/20 text-emerald-200'
+                  : 'bg-amber-400/20 text-amber-200'
+              }`}
+            >
+              <BadgeCheck className="h-3.5 w-3.5" />
+              {activeSub ? 'ACTIVE PASS' : 'NO ACTIVE PASS'}
+            </span>
+          </div>
+
+          <div className="mt-6 grid grid-cols-2 gap-4 rounded-2xl bg-white/10 p-4 text-sm backdrop-blur-xs">
+            <div>
+              <p className="text-[11px] uppercase tracking-wide text-indigo-200">Current Plan</p>
+              <p className="mt-0.5 font-bold">{activeSub?.planName || 'None'}</p>
+            </div>
+            <div>
+              <p className="text-[11px] uppercase tracking-wide text-indigo-200">Days Remaining</p>
+              <p className="mt-0.5 font-bold">{activeSub ? `${daysLeft} days` : '0 days'}</p>
+            </div>
+            <div>
+              <p className="text-[11px] uppercase tracking-wide text-indigo-200">Seat / Shift</p>
+              <p className="mt-0.5 font-bold">
+                {user?.seatNo ? `Seat ${user.seatNo}` : 'Open Seating'}
+              </p>
+            </div>
+            <div>
+              <p className="text-[11px] uppercase tracking-wide text-indigo-200">Valid Until</p>
+              <p className="mt-0.5 font-bold">
+                {activeSub
+                  ? new Date(activeSub.endsAt).toLocaleDateString('en-IN', {
+                      day: '2-digit',
+                      month: 'short',
+                      year: 'numeric',
+                    })
+                  : '—'}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Quick Info */}
+        <div className="flex flex-col justify-between rounded-3xl border border-indigo-950/10 bg-white p-6 shadow-sm lg:col-span-6">
+          <div>
+            <div className="flex items-center gap-2 text-brand-700">
+              <Calendar className="h-4 w-4" />
+              <span className="text-xs font-bold uppercase tracking-wide">Library Timings</span>
+            </div>
+            <p className="mt-1.5 text-base font-bold text-brand-950">
+              {user?.library?.timings || '6:00 AM – 11:00 PM (Open All 7 Days)'}
+            </p>
+            <p className="mt-1 text-xs text-slate-500">
+              {user?.library?.address || 'Show your Member Code at the front desk for entry.'}
+            </p>
+          </div>
+
+          {sandboxOrder && (
+            <div className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 p-4">
+              <div className="flex items-center gap-2 text-xs font-bold text-amber-900">
+                <ShieldCheck className="h-4 w-4 text-amber-600" />
+                Dev Sandbox Checkout
+              </div>
+              <p className="mt-1 text-xs text-amber-800">
+                Confirm simulated payment of ₹{sandboxOrder.plan.priceInr} for{' '}
+                {sandboxOrder.plan.name}.
+              </p>
+              <button
+                onClick={handleSandboxConfirm}
+                className="mt-3 rounded-xl bg-brand-600 px-4 py-2 text-xs font-semibold text-white hover:bg-brand-700"
+              >
+                Confirm &amp; Activate
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Renew / Choose a Plan */}
+      <div>
+        <h2 className="mb-3 flex items-center gap-2 text-lg font-bold text-brand-950">
+          <RefreshCw className="h-4 w-4 text-brand-600" />
+          {activeSub ? 'Renew or Extend Subscription' : 'Buy a Study Membership Plan'}
+        </h2>
+        <div className="grid gap-4 md:grid-cols-3">
+          {plans.map((p) => (
+            <div
+              key={p.id}
+              className="flex flex-col justify-between rounded-2xl border border-indigo-950/10 bg-white p-5 shadow-sm"
+            >
+              <div>
+                <div className="flex items-center justify-between">
+                  <h3 className="font-bold text-brand-950">{p.name}</h3>
+                  {p.isPopular && (
+                    <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-bold text-amber-800">
+                      Popular
+                    </span>
+                  )}
+                </div>
+                <p className="mt-2 text-2xl font-bold text-brand-700">
+                  ₹{p.priceInr}{' '}
+                  <span className="text-xs font-normal text-slate-500">/ {p.durationDays} days</span>
+                </p>
+                {p.shiftLabel && (
+                  <p className="mt-1 text-xs font-medium text-slate-500">{p.shiftLabel}</p>
+                )}
+                <ul className="mt-3 space-y-1.5 text-xs text-slate-600">
+                  {(p.features || []).slice(0, 3).map((f) => (
+                    <li key={f} className="flex items-center gap-1.5">
+                      <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-brand-600" />
+                      <span>{f}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <button
+                onClick={() => handleBuyPlan(p)}
+                disabled={payingPlanId === p.id}
+                className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 py-2.5 text-xs font-semibold text-white hover:bg-brand-700 disabled:opacity-60"
+              >
+                <CreditCard className="h-3.5 w-3.5" />
+                {payingPlanId === p.id ? 'Opening Checkout...' : `Pay ₹${p.priceInr}`}
+              </button>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Payment History */}
+      <div className="rounded-2xl border border-indigo-950/10 bg-white p-5 shadow-sm">
+        <h2 className="mb-3 text-base font-bold text-brand-950">Payment &amp; Pass History</h2>
+        {loading ? (
+          <p className="text-sm text-slate-500">Loading history...</p>
+        ) : history.length === 0 ? (
+          <p className="text-sm text-slate-500">No subscription payments recorded yet.</p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead className="border-b border-slate-100 text-xs uppercase text-slate-500">
+                <tr>
+                  <th className="py-2.5 pr-4">Receipt</th>
+                  <th className="py-2.5 pr-4">Plan</th>
+                  <th className="py-2.5 pr-4">Amount</th>
+                  <th className="py-2.5 pr-4">Valid Period</th>
+                  <th className="py-2.5">Mode</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {history.map((h) => (
+                  <tr key={h.id}>
+                    <td className="py-3 pr-4 font-mono text-xs text-slate-600">{h.receiptNo}</td>
+                    <td className="py-3 pr-4 font-semibold text-brand-950">{h.planName}</td>
+                    <td className="py-3 pr-4 font-semibold">₹{h.amount}</td>
+                    <td className="py-3 pr-4 text-xs text-slate-600">
+                      {new Date(h.startsAt).toLocaleDateString('en-IN')} →{' '}
+                      {new Date(h.endsAt).toLocaleDateString('en-IN')}
+                    </td>
+                    <td className="py-3">
+                      <span className="rounded-full bg-brand-50 px-2.5 py-0.5 text-xs font-semibold uppercase text-brand-700">
+                        {h.paymentMode}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

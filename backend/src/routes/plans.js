@@ -14,6 +14,7 @@ const planSchema = z.object({
   name: z.string().trim().min(2),
   priceInr: z.coerce.number().int().min(0),
   durationDays: z.coerce.number().int().min(1).max(3650).default(30),
+  shiftLabel: z.string().trim().optional(),
   description: z.string().trim().optional(),
   features: z.array(z.string().trim().min(1)).default([]),
   isPopular: z.boolean().default(false),
@@ -32,25 +33,28 @@ function formatPlan(p) {
   return { ...p, features };
 }
 
-// GET /api/plans — Public active plans (for LandingPage & BillingPage)
-router.get('/', async (_req, res) => {
+// GET /api/plans & /api/plans/public — Public active student membership plans
+async function listPublicPlans(_req, res) {
   const plans = await prisma.plan.findMany({
     where: { isActive: true },
     orderBy: { priceInr: 'asc' },
   });
   res.json({ plans: plans.map(formatPlan) });
-});
+}
 
-// GET /api/plans/all — Super Admin sees all plans including hidden/inactive
-router.get('/all', authenticate, authorize('super_admin'), async (_req, res) => {
+router.get('/', listPublicPlans);
+router.get('/public', listPublicPlans);
+
+// GET /api/plans/all — Admin sees all plans including hidden/inactive
+router.get('/all', authenticate, authorize('admin'), async (_req, res) => {
   const plans = await prisma.plan.findMany({
     orderBy: { priceInr: 'asc' },
   });
   res.json({ plans: plans.map(formatPlan) });
 });
 
-// POST /api/plans — Super Admin proposes a new SaaS plan
-router.post('/', authenticate, authorize('super_admin'), async (req, res) => {
+// POST /api/plans — Admin creates a new membership plan
+router.post('/', authenticate, authorize('admin'), async (req, res) => {
   const parsed = planSchema.safeParse(req.body);
   if (!parsed.success) {
     return res.status(400).json({ error: 'Invalid plan input', details: parsed.error.issues });
@@ -71,8 +75,8 @@ router.post('/', authenticate, authorize('super_admin'), async (req, res) => {
   }
 });
 
-// PATCH /api/plans/:id — Super Admin updates price, duration, features, or active status
-router.patch('/:id', authenticate, authorize('super_admin'), async (req, res) => {
+// PATCH /api/plans/:id — Admin updates price, duration, shift, features, or active status
+router.patch('/:id', authenticate, authorize('admin'), async (req, res) => {
   const id = Number(req.params.id);
   if (!Number.isInteger(id)) return res.status(400).json({ error: 'Invalid plan ID' });
 
@@ -91,6 +95,15 @@ router.patch('/:id', authenticate, authorize('super_admin'), async (req, res) =>
   });
 
   res.json({ plan: formatPlan(plan) });
+});
+
+// DELETE /api/plans/:id — Admin deletes a plan
+router.delete('/:id', authenticate, authorize('admin'), async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id)) return res.status(400).json({ error: 'Invalid plan ID' });
+
+  await prisma.plan.delete({ where: { id } });
+  res.json({ ok: true });
 });
 
 export default router;

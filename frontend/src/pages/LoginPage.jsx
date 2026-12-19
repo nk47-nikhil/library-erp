@@ -1,14 +1,8 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Eye, EyeOff, CheckCircle2, ShieldCheck } from 'lucide-react';
+import { Eye, EyeOff, Lock, Mail, ArrowRight, CheckCircle2 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import BrandLogo from '../components/BrandLogo';
-
-const highlights = [
-  'Instant ISBN scan & barcode sticker printing',
-  '2-second issue, return & automated fine calculation',
-  'Student self-service portal, No-Dues & digital library',
-];
 
 export default function LoginPage() {
   const { login } = useAuth();
@@ -24,9 +18,10 @@ export default function LoginPage() {
     e.preventDefault();
     setError('');
     setSubmitting(true);
+
     try {
-      await login(email.trim(), password);
-      navigate('/dashboard', { replace: true });
+      const user = await login(email.trim(), password);
+      navigate(user.role === 'admin' ? '/dashboard' : '/my-pass');
     } catch (err) {
       setError(err.message);
     } finally {
@@ -36,111 +31,94 @@ export default function LoginPage() {
 
   return (
     <div className="flex min-h-screen flex-col bg-[#f1f3fa]">
-      {/* Header */}
-      <header className="border-b border-indigo-950/10 bg-white/90 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
+      <header className="border-b border-indigo-950/10 bg-white/90 px-4 py-3.5 backdrop-blur-md sm:px-8">
+        <div className="mx-auto flex max-w-6xl items-center justify-between">
           <Link to="/">
-            <BrandLogo darkText />
+            <BrandLogo />
           </Link>
-
-          <div className="flex items-center gap-2 rounded-full bg-brand-50 px-3 py-1.5 text-xs font-semibold text-brand-700">
-            <ShieldCheck className="h-3.5 w-3.5" />
-            <span>Staff &amp; Student Portal</span>
-          </div>
+          <Link to="/join" className="text-sm font-semibold text-brand-700 hover:underline">
+            New student? Join now
+          </Link>
         </div>
       </header>
 
-      {/* Main Content */}
-      <main className="flex flex-1 items-center justify-center px-4 py-8 sm:px-6 lg:py-12">
-        <div className="grid w-full max-w-5xl overflow-hidden rounded-3xl border border-indigo-950/10 bg-white shadow-xl shadow-brand-950/10 lg:grid-cols-12">
-          {/* Left Real Photo Panel with Emerald Overlay */}
-          <div className="relative flex flex-col justify-between overflow-hidden bg-brand-950 p-6 text-white sm:p-8 lg:col-span-6 lg:p-10">
-            <img
-              src="/hero-library.jpg"
-              alt="Modern library"
-              className="absolute inset-0 h-full w-full object-cover opacity-35"
-            />
-            <div className="relative z-10">
-              <span className="inline-block rounded-full bg-amber-400/20 px-3 py-1 text-xs font-semibold text-amber-300 ring-1 ring-amber-400/30">
-                Smart Library Management
+      <main className="flex flex-1 items-center justify-center px-4 py-10">
+        <div className="grid w-full max-w-4xl overflow-hidden rounded-3xl border border-indigo-950/10 bg-white shadow-xl shadow-brand-950/10 lg:grid-cols-12">
+          <div className="hidden flex-col justify-between bg-gradient-to-br from-brand-950 via-brand-900 to-brand-700 p-8 text-white lg:col-span-5 lg:flex">
+            <div>
+              <span className="inline-block rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-amber-300">
+                Member &amp; Admin Portal
               </span>
-              <h1 className="mt-4 text-2xl font-bold tracking-tight sm:text-3xl">
-                Manage your entire library in one place.
-              </h1>
-              <p className="mt-2.5 text-sm leading-relaxed text-indigo-100/85">
-                Built for modern campuses and reading rooms — fast counter checkouts,
-                real-time book availability, and effortless audit reports.
+              <h2 className="mt-4 text-2xl font-bold leading-snug">
+                Your digital study pass, always ready.
+              </h2>
+              <p className="mt-2 text-sm text-indigo-100/80">
+                Check your active subscription, seat assignment, or renew your monthly/yearly pass in seconds.
               </p>
             </div>
 
-            <ul className="relative z-10 mt-6 space-y-3 border-t border-white/15 pt-6 lg:mt-10">
-              {highlights.map((text) => (
-                <li key={text} className="flex items-start gap-2.5 text-sm text-indigo-50">
-                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
-                  <span>{text}</span>
-                </li>
-              ))}
+            <ul className="space-y-3 text-sm text-indigo-50">
+              <li className="flex items-start gap-2.5">
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
+                <span>View active pass validity &amp; seat number</span>
+              </li>
+              <li className="flex items-start gap-2.5">
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
+                <span>Instant online renewal via UPI or Card</span>
+              </li>
+              <li className="flex items-start gap-2.5">
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
+                <span>Download payment receipts anytime</span>
+              </li>
             </ul>
           </div>
 
-          {/* Right Sign-In Form */}
-          <div className="flex flex-col justify-center p-6 sm:p-8 lg:col-span-6 lg:p-10">
-            <div className="mb-6">
-              <h2 className="text-xl font-semibold tracking-tight text-slate-900">
-                Sign in to your account
-              </h2>
-              <p className="mt-1 text-sm text-slate-500">
-                Enter your email and password to continue
-              </p>
-            </div>
+          <div className="p-6 sm:p-10 lg:col-span-7">
+            <h1 className="text-2xl font-bold text-brand-950">Welcome back</h1>
+            <p className="mt-1 text-sm text-slate-500">Sign in with your email and password</p>
 
             {error && (
-              <div className="mb-5 rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-700">
+              <div className="mt-4 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-700">
                 {error}
               </div>
             )}
 
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <form onSubmit={handleSubmit} className="mt-6 space-y-4">
               <div>
-                <label
-                  htmlFor="email"
-                  className="mb-1.5 block text-sm font-medium text-slate-700"
-                >
+                <label className="mb-1.5 block text-xs font-semibold text-slate-700">
                   Email Address
                 </label>
-                <input
-                  id="email"
-                  type="email"
-                  required
-                  autoFocus
-                  placeholder="e.g. admin@library.local"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20"
-                />
+                <div className="relative">
+                  <Mail className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-slate-400" />
+                  <input
+                    type="email"
+                    required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="you@example.com"
+                    className="w-full rounded-xl border border-slate-200 bg-[#f4f5fc] py-2.5 pl-10 pr-3.5 text-sm outline-none focus:border-brand-600 focus:bg-white focus:ring-2 focus:ring-brand-500/20"
+                  />
+                </div>
               </div>
 
               <div>
-                <label
-                  htmlFor="password"
-                  className="mb-1.5 block text-sm font-medium text-slate-700"
-                >
+                <label className="mb-1.5 block text-xs font-semibold text-slate-700">
                   Password
                 </label>
                 <div className="relative">
+                  <Lock className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-slate-400" />
                   <input
-                    id="password"
                     type={showPassword ? 'text' : 'password'}
                     required
-                    placeholder="Enter your password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 pr-10 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20"
+                    placeholder="Enter your password"
+                    className="w-full rounded-xl border border-slate-200 bg-[#f4f5fc] py-2.5 pl-10 pr-10 text-sm outline-none focus:border-brand-600 focus:bg-white focus:ring-2 focus:ring-brand-500/20"
                   />
                   <button
                     type="button"
-                    onClick={() => setShowPassword((prev) => !prev)}
-                    className="absolute inset-y-0 right-0 flex items-center px-3 text-slate-400 hover:text-brand-600"
+                    onClick={() => setShowPassword((v) => !v)}
+                    className="absolute right-3 top-2.5 text-slate-400 hover:text-slate-600"
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
                   >
                     {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -151,29 +129,22 @@ export default function LoginPage() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="mt-2 w-full rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-brand-700 disabled:opacity-60 transition-colors"
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 py-3 text-sm font-semibold text-white shadow-md shadow-brand-600/20 hover:bg-brand-700 disabled:opacity-60"
               >
-                {submitting ? 'Signing in...' : 'Sign in'}
+                {submitting ? 'Signing in...' : 'Sign In'}
+                <ArrowRight className="h-4 w-4" />
               </button>
             </form>
 
             <p className="mt-6 text-center text-xs text-slate-500">
-              New library owner?{' '}
-              <a href="/signup" className="font-semibold text-brand-600 hover:underline">
-                Create a free trial account
-              </a>
+              Don&apos;t have a membership yet?{' '}
+              <Link to="/join" className="font-semibold text-brand-700 hover:underline">
+                Choose a plan &amp; join
+              </Link>
             </p>
           </div>
         </div>
       </main>
-
-      {/* Footer */}
-      <footer className="border-t border-white/10 bg-brand-950 py-4 text-brand-100/70">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-4 text-xs text-slate-500 sm:flex-row sm:px-6">
-          <p>&copy; {new Date().getFullYear()} LibraFlow. All rights reserved.</p>
-          <p>Central Library Management System</p>
-        </div>
-      </footer>
     </div>
   );
 }
