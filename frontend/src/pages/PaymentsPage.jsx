@@ -1,8 +1,11 @@
 import { useEffect, useState } from 'react';
-import { CreditCard, Search } from 'lucide-react';
+import { CreditCard, Download, Search } from 'lucide-react';
 import { apiFetch } from '../lib/api';
+import { openPrintableInvoice } from '../lib/invoice';
+import { useAuth } from '../context/AuthContext';
 
 export default function PaymentsPage() {
+  const { user } = useAuth();
   const [subs, setSubs] = useState([]);
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
@@ -83,6 +86,7 @@ export default function PaymentsPage() {
                   <th className="px-4 py-3">Amount</th>
                   <th className="px-4 py-3">Validity</th>
                   <th className="px-4 py-3">Mode</th>
+                  <th className="px-4 py-3 text-right">Invoice</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -105,6 +109,21 @@ export default function PaymentsPage() {
                       <span className="rounded-full bg-brand-50 px-2.5 py-0.5 text-xs font-semibold uppercase text-brand-700">
                         {s.paymentMode}
                       </span>
+                    </td>
+                    <td className="px-4 py-3 text-right">
+                      <button
+                        onClick={() =>
+                          openPrintableInvoice({
+                            library: user?.library,
+                            student: s.user,
+                            subscription: s,
+                          })
+                        }
+                        className="inline-flex items-center gap-1 rounded-lg border border-indigo-950/15 bg-[#f4f5fc] px-2.5 py-1 text-xs font-semibold text-brand-950 hover:bg-brand-600 hover:text-white"
+                      >
+                        <Download className="h-3.5 w-3.5" />
+                        Invoice
+                      </button>
                     </td>
                   </tr>
                 ))}

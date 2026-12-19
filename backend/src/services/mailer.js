@@ -89,6 +89,33 @@ export async function sendOtpEmail({ to, otp, libraryName }) {
   });
 }
 
+export async function sendCustomEmail({ to, studentName, libraryName, subject, message }) {
+  const safeHtml = message
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/\n/g, '<br/>');
+
+  await sendEmail({
+    to,
+    subject,
+    html: `
+      <div style="font-family: Inter, Arial, sans-serif; max-width: 520px; margin: 0 auto; padding: 24px; border: 1px solid #e2e8f0; border-radius: 12px;">
+        <p style="margin: 0 0 6px; font-size: 12px; font-weight: 700; color: #4f46e5; text-transform: uppercase;">
+          ${libraryName || 'LibraFlow Reading Room'}
+        </p>
+        <h2 style="margin: 0 0 14px; color: #1e1b4b; font-size: 18px;">Hi ${studentName || 'Student'},</h2>
+        <div style="color: #334155; font-size: 14px; line-height: 1.6;">
+          ${safeHtml}
+        </div>
+        <p style="margin: 24px 0 0; padding-top: 14px; border-top: 1px solid #e2e8f0; color: #94a3b8; font-size: 12px;">
+          Sent by ${libraryName || 'LibraFlow Reading Room'}
+        </p>
+      </div>
+    `,
+  });
+}
+
 export async function sendBillingReminderEmail({ to, ownerName, libraryName, plan, dueDate }) {
   const formattedDate = dueDate
     ? new Date(dueDate).toLocaleDateString('en-IN', {

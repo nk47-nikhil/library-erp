@@ -6,10 +6,12 @@ import {
   AlertTriangle,
   BadgeCheck,
   MessageCircle,
+  Mail,
   Settings,
   X,
 } from 'lucide-react';
 import { apiFetch } from '../lib/api';
+import SendMailModal from '../components/SendMailModal';
 
 function buildChartPaths(points) {
   const w = 640;
@@ -45,6 +47,8 @@ export default function DashboardPage() {
   const [editOpen, setEditOpen] = useState(false);
   const [libForm, setLibForm] = useState({});
   const [saving, setSaving] = useState(false);
+  const [mailTarget, setMailTarget] = useState(null);
+  const [toast, setToast] = useState('');
 
   async function load() {
     try {
@@ -124,6 +128,11 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-6">
+      {toast && (
+        <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800">
+          {toast}
+        </div>
+      )}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-brand-950">Library Dashboard</h1>
@@ -273,17 +282,34 @@ export default function DashboardPage() {
                         {s.planName} · Ends {endStr}
                       </p>
                     </div>
-                    {phone && (
-                      <a
-                        href={`https://wa.me/${phone.length === 10 ? `91${phone}` : phone}?text=${waText}`}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-emerald-50 px-2.5 py-1.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-100"
-                      >
-                        <MessageCircle className="h-3.5 w-3.5" />
-                        Remind
-                      </a>
-                    )}
+                    <div className="flex shrink-0 items-center gap-1.5">
+                      {s.user?.email && (
+                        <button
+                          onClick={() =>
+                            setMailTarget({
+                              student: s.user,
+                              subject: `Renewal Reminder: ${s.planName}`,
+                              message: `Your ${s.planName} at ${data?.library?.name || 'our library'} expires on ${endStr}.\n\nPlease renew your study pass from your portal (/my-pass) or at the library desk.`,
+                            })
+                          }
+                          className="inline-flex items-center gap-1 rounded-lg border border-indigo-950/15 bg-white px-2.5 py-1.5 text-xs font-semibold text-brand-950 hover:bg-brand-600 hover:text-white"
+                        >
+                          <Mail className="h-3.5 w-3.5" />
+                          Mail
+                        </button>
+                      )}
+                      {phone && (
+                        <a
+                          href={`https://wa.me/${phone.length === 10 ? `91${phone}` : phone}?text=${waText}`}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex items-center gap-1 rounded-lg bg-emerald-50 px-2.5 py-1.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-100"
+                        >
+                          <MessageCircle className="h-3.5 w-3.5" />
+                          WhatsApp
+                        </a>
+                      )}
+                    </div>
                   </div>
                 );
               })
@@ -412,6 +438,16 @@ export default function DashboardPage() {
             </form>
           </div>
         </div>
+      )}
+
+      {mailTarget && (
+        <SendMailModal
+          student={mailTarget.student}
+          defaultSubject={mailTarget.subject}
+          defaultMessage={mailTarget.message}
+          onClose={() => setMailTarget(null)}
+          onSent={(m) => setToast(m)}
+        />
       )}
     </div>
   );

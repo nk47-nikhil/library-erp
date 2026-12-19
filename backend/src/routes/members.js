@@ -3,6 +3,7 @@ import bcrypt from 'bcryptjs';
 import { z } from 'zod';
 import { prisma } from '../db/database.js';
 import { authenticate, authorize } from '../middleware/auth.js';
+import { sendCustomEmail } from '../services/mailer.js';
 
 const router = Router();
 
@@ -154,6 +155,44 @@ router.patch('/:id', authenticate, authorize('admin'), async (req, res) => {
   });
 
   res.json({ member });
+});
+
+// POST /api/members/:id/send-email — Admin sends reminder or custom email to a student
+router.post('/:id/send-email', authenticate, authorize('admin'), async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id)) return res.status(400).json({ error: 'Invalid student ID' });
+
+  const schema = z.object({
+    subject: z.string().trim().min(2, 'Subject is required'),
+    message: z.string().trim().min(3, 'Message is required'),
+  });
+  const parsed = schema.safeParse(req.body);
+  if (!parsed.success) {
+    return res.status(400).json({ error: parsed.error.issues[0]?.message || 'Invalid email input' });
+  }
+
+  const [student, library] = await Promise.all([
+    prisma.user.findUnique({ where: { id }, select: { id: true, name: true, email: true } }),
+    prisma.library.findFirst({ orderBy: { id: 'asc' }, select: { name: true } }),
+  ]);
+
+  if (!student || !student.email) {
+    return res.status(404).json({ error: 'Student email not found' });
+  }
+
+  try {
+    await sendCustomEmail({
+      to: student.email,
+      studentName: student.name,
+      libraryName: library?.name || 'LibraFlow Reading Room',
+      subject: parsed.data.subject,
+      message: parsed.data.message,
+    });
+    res.json({ message: `Email sent to ${student.email}` });
+  } catch (err) {
+    console.error('Send custom email error:', err.message);
+    res.status(500).json({ error: 'Failed to send email. Please check Brevo settings.' });
+  }
 });
 
 export default router;

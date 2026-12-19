@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Plus, Search, IndianRupee, MessageCircle, X } from 'lucide-react';
+import { Plus, Search, IndianRupee, MessageCircle, Mail, X } from 'lucide-react';
 import { apiFetch } from '../lib/api';
+import SendMailModal from '../components/SendMailModal';
 
 const STATUS_BADGES = {
   active: 'bg-emerald-50 text-emerald-700',
@@ -22,6 +23,8 @@ export default function MembersPage() {
   const [payStudent, setPayStudent] = useState(null);
   const [payPlanId, setPayPlanId] = useState('');
   const [payMode, setPayMode] = useState('cash');
+  const [mailTarget, setMailTarget] = useState(null);
+  const [toast, setToast] = useState('');
 
   async function load(q = search) {
     setLoading(true);
@@ -115,6 +118,11 @@ export default function MembersPage() {
         </button>
       </div>
 
+      {toast && (
+        <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800">
+          {toast}
+        </div>
+      )}
       {error && (
         <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
           {error}
@@ -206,6 +214,34 @@ export default function MembersPage() {
                             <IndianRupee className="h-3 w-3" />
                             Renew / Pay
                           </button>
+                          {m.email && (
+                            <button
+                              onClick={() =>
+                                setMailTarget({
+                                  student: m,
+                                  subject:
+                                    m.subscriptionStatus === 'expiring' ||
+                                    m.subscriptionStatus === 'expired'
+                                      ? `Renewal Reminder: ${sub?.planName || 'Study Pass'}`
+                                      : 'Notice from LibraFlow Reading Room',
+                                  message:
+                                    m.subscriptionStatus === 'expiring' ||
+                                    m.subscriptionStatus === 'expired'
+                                      ? `Your ${sub?.planName || 'study pass'} ${
+                                          sub?.endsAt
+                                            ? `expires on ${new Date(sub.endsAt).toLocaleDateString('en-IN')}`
+                                            : 'needs renewal'
+                                        }.\n\nPlease renew your subscription from your student portal (/my-pass) or at the library desk.`
+                                      : '',
+                                })
+                              }
+                              className="inline-flex items-center gap-1 rounded-lg border border-indigo-950/15 bg-[#f4f5fc] px-2.5 py-1.5 text-xs font-semibold text-brand-950 hover:bg-brand-600 hover:text-white"
+                              title="Send Email"
+                            >
+                              <Mail className="h-3 w-3" />
+                              Mail
+                            </button>
+                          )}
                           {phone && (
                             <a
                               href={`https://wa.me/${phone.length === 10 ? `91${phone}` : phone}?text=${waText}`}
@@ -336,6 +372,16 @@ export default function MembersPage() {
             </form>
           </div>
         </div>
+      )}
+
+      {mailTarget && (
+        <SendMailModal
+          student={mailTarget.student}
+          defaultSubject={mailTarget.subject}
+          defaultMessage={mailTarget.message}
+          onClose={() => setMailTarget(null)}
+          onSent={(m) => setToast(m)}
+        />
       )}
     </div>
   );

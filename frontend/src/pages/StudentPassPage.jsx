@@ -1,6 +1,15 @@
 import { useEffect, useState } from 'react';
-import { BadgeCheck, Calendar, CheckCircle2, CreditCard, RefreshCw, ShieldCheck } from 'lucide-react';
+import {
+  BadgeCheck,
+  Calendar,
+  CheckCircle2,
+  CreditCard,
+  Download,
+  RefreshCw,
+  ShieldCheck,
+} from 'lucide-react';
 import { apiFetch } from '../lib/api';
+import { openPrintableInvoice } from '../lib/invoice';
 import { useAuth } from '../context/AuthContext';
 
 function loadRazorpayScript() {
@@ -311,33 +320,49 @@ export default function StudentPassPage() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-slate-100 text-xs uppercase text-slate-500">
-                <tr>
-                  <th className="py-2.5 pr-4">Receipt</th>
-                  <th className="py-2.5 pr-4">Plan</th>
-                  <th className="py-2.5 pr-4">Amount</th>
-                  <th className="py-2.5 pr-4">Valid Period</th>
-                  <th className="py-2.5">Mode</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {history.map((h) => (
-                  <tr key={h.id}>
-                    <td className="py-3 pr-4 font-mono text-xs text-slate-600">{h.receiptNo}</td>
-                    <td className="py-3 pr-4 font-semibold text-brand-950">{h.planName}</td>
-                    <td className="py-3 pr-4 font-semibold">₹{h.amount}</td>
-                    <td className="py-3 pr-4 text-xs text-slate-600">
-                      {new Date(h.startsAt).toLocaleDateString('en-IN')} →{' '}
-                      {new Date(h.endsAt).toLocaleDateString('en-IN')}
-                    </td>
-                    <td className="py-3">
-                      <span className="rounded-full bg-brand-50 px-2.5 py-0.5 text-xs font-semibold uppercase text-brand-700">
-                        {h.paymentMode}
-                      </span>
-                    </td>
+                <thead className="border-b border-slate-100 text-xs uppercase text-slate-500">
+                  <tr>
+                    <th className="py-2.5 pr-4">Receipt</th>
+                    <th className="py-2.5 pr-4">Plan</th>
+                    <th className="py-2.5 pr-4">Amount</th>
+                    <th className="py-2.5 pr-4">Valid Period</th>
+                    <th className="py-2.5 pr-4">Mode</th>
+                    <th className="py-2.5 text-right">Invoice</th>
                   </tr>
-                ))}
-              </tbody>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {history.map((h) => (
+                    <tr key={h.id}>
+                      <td className="py-3 pr-4 font-mono text-xs text-slate-600">{h.receiptNo}</td>
+                      <td className="py-3 pr-4 font-semibold text-brand-950">{h.planName}</td>
+                      <td className="py-3 pr-4 font-semibold">₹{h.amount}</td>
+                      <td className="py-3 pr-4 text-xs text-slate-600">
+                        {new Date(h.startsAt).toLocaleDateString('en-IN')} →{' '}
+                        {new Date(h.endsAt).toLocaleDateString('en-IN')}
+                      </td>
+                      <td className="py-3 pr-4">
+                        <span className="rounded-full bg-brand-50 px-2.5 py-0.5 text-xs font-semibold uppercase text-brand-700">
+                          {h.paymentMode}
+                        </span>
+                      </td>
+                      <td className="py-3 text-right">
+                        <button
+                          onClick={() =>
+                            openPrintableInvoice({
+                              library: user?.library,
+                              student: user,
+                              subscription: h,
+                            })
+                          }
+                          className="inline-flex items-center gap-1 rounded-lg border border-indigo-950/15 bg-[#f4f5fc] px-2.5 py-1 text-xs font-semibold text-brand-950 hover:bg-brand-600 hover:text-white"
+                        >
+                          <Download className="h-3.5 w-3.5" />
+                          Invoice
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
             </table>
           </div>
         )}
