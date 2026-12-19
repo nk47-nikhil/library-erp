@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { apiFetch } from '../lib/api';
 import { openPrintableInvoice } from '../lib/invoice';
+import { openPrintableIdCard } from '../lib/idCard';
 import { useAuth } from '../context/AuthContext';
 
 function loadRazorpayScript() {
@@ -156,22 +157,34 @@ export default function StudentPassPage() {
         </div>
       )}
 
-      {/* Digital Study Pass Card */}
+      {/* Digital Study ID Card */}
       <div className="grid gap-6 lg:grid-cols-12">
-        <div className="rounded-3xl bg-gradient-to-br from-brand-950 via-brand-900 to-brand-700 p-6 text-white shadow-xl lg:col-span-6">
-          <div className="flex items-start justify-between">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-indigo-200">
-                {user?.library?.name || 'LibraFlow Reading Room'}
-              </p>
-              <h2 className="mt-1 text-2xl font-bold">{user?.name}</h2>
-              <p className="text-xs text-indigo-200">{user?.memberCode} · {user?.email}</p>
+        <div className="relative overflow-hidden rounded-3xl border border-white/15 bg-gradient-to-br from-brand-950 via-brand-900 to-brand-700 p-6 text-white shadow-2xl lg:col-span-6">
+          <div className="pointer-events-none absolute -right-12 -top-12 h-40 w-40 rounded-full bg-indigo-400/20 blur-2xl" />
+          <div className="pointer-events-none absolute -bottom-10 left-10 h-32 w-32 rounded-full bg-amber-400/15 blur-2xl" />
+
+          {/* ID Card Header */}
+          <div className="relative flex items-center justify-between border-b border-white/15 pb-4">
+            <div className="flex items-center gap-3">
+              <img
+                src="/logo.jpg"
+                alt="LibraFlow"
+                className="h-10 w-10 rounded-xl border border-white/25 object-cover shadow-xs"
+              />
+              <div>
+                <p className="text-sm font-bold tracking-tight">
+                  {user?.library?.name || 'LibraFlow Reading Room'}
+                </p>
+                <p className="text-[10px] font-semibold uppercase tracking-widest text-indigo-200">
+                  Official Study ID Card
+                </p>
+              </div>
             </div>
             <span
-              className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-bold ${
+              className={`inline-flex items-center gap-1 rounded-full border px-3 py-1 text-[11px] font-bold ${
                 activeSub
-                  ? 'bg-emerald-400/20 text-emerald-200'
-                  : 'bg-amber-400/20 text-amber-200'
+                  ? 'border-emerald-400/40 bg-emerald-400/20 text-emerald-200'
+                  : 'border-amber-400/40 bg-amber-400/20 text-amber-200'
               }`}
             >
               <BadgeCheck className="h-3.5 w-3.5" />
@@ -179,21 +192,47 @@ export default function StudentPassPage() {
             </span>
           </div>
 
-          <div className="mt-6 grid grid-cols-2 gap-4 rounded-2xl bg-white/10 p-4 text-sm backdrop-blur-xs">
+          {/* Student Profile Row */}
+          <div className="relative mt-5 flex items-center gap-4">
+            <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border-2 border-white/30 bg-gradient-to-br from-indigo-500 to-amber-500 text-xl font-extrabold text-white shadow-md">
+              {user?.name?.slice(0, 2).toUpperCase() || 'ST'}
+            </div>
+            <div className="min-w-0">
+              <h2 className="truncate text-xl font-bold">{user?.name}</h2>
+              <p className="text-xs font-bold tracking-wider text-amber-300">
+                {user?.memberCode}
+              </p>
+              <p className="truncate text-xs text-indigo-200">
+                {user?.email}
+                {user?.phone ? ` · ${user.phone}` : ''}
+              </p>
+            </div>
+          </div>
+
+          {/* Plan Details */}
+          <div className="relative mt-5 grid grid-cols-2 gap-3.5 rounded-2xl border border-white/15 bg-white/10 p-4 text-sm backdrop-blur-xs">
             <div>
-              <p className="text-[11px] uppercase tracking-wide text-indigo-200">Current Plan</p>
+              <p className="text-[10px] font-semibold uppercase tracking-wider text-indigo-200">
+                Current Plan
+              </p>
               <p className="mt-0.5 font-bold">{activeSub?.planName || 'None'}</p>
             </div>
             <div>
-              <p className="text-[11px] uppercase tracking-wide text-indigo-200">Days Remaining</p>
+              <p className="text-[10px] font-semibold uppercase tracking-wider text-indigo-200">
+                Days Remaining
+              </p>
               <p className="mt-0.5 font-bold">{activeSub ? `${daysLeft} days` : '0 days'}</p>
             </div>
             <div>
-              <p className="text-[11px] uppercase tracking-wide text-indigo-200">Study Access</p>
+              <p className="text-[10px] font-semibold uppercase tracking-wider text-indigo-200">
+                Study Access
+              </p>
               <p className="mt-0.5 font-bold">{user?.shift || 'Full Day Access'}</p>
             </div>
             <div>
-              <p className="text-[11px] uppercase tracking-wide text-indigo-200">Valid Until</p>
+              <p className="text-[10px] font-semibold uppercase tracking-wider text-indigo-200">
+                Valid Until
+              </p>
               <p className="mt-0.5 font-bold">
                 {activeSub
                   ? new Date(activeSub.endsAt).toLocaleDateString('en-IN', {
@@ -204,6 +243,38 @@ export default function StudentPassPage() {
                   : '—'}
               </p>
             </div>
+          </div>
+
+          {/* Barcode Strip + Download ID Card */}
+          <div className="relative mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white px-4 py-2.5 text-slate-900">
+            <div className="flex items-center gap-3">
+              <div className="flex h-6 items-center gap-[2px]">
+                {[3, 1, 2, 4, 1, 3, 2, 1, 4, 2, 1, 3, 2, 4, 1, 2].map((w, idx) => (
+                  <span
+                    key={idx}
+                    style={{ width: `${w}px` }}
+                    className="h-full rounded-[1px] bg-brand-950"
+                  />
+                ))}
+              </div>
+              <span className="font-mono text-xs font-bold text-brand-950">
+                {user?.memberCode}
+              </span>
+            </div>
+
+            <button
+              onClick={() =>
+                openPrintableIdCard({
+                  library: user?.library,
+                  student: user,
+                  subscription: activeSub,
+                })
+              }
+              className="inline-flex items-center gap-1.5 rounded-xl bg-brand-600 px-3 py-1.5 text-xs font-semibold text-white shadow-xs hover:bg-brand-700"
+            >
+              <Download className="h-3.5 w-3.5" />
+              Download ID Card
+            </button>
           </div>
         </div>
 
