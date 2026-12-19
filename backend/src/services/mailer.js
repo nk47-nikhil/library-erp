@@ -15,6 +15,29 @@ const transporter = nodemailer.createTransport({
 });
 
 async function sendEmail({ to, subject, html }) {
+  const brevoKey = process.env.BREVO_API_KEY;
+  if (brevoKey) {
+    const senderEmail = process.env.BREVO_SENDER_EMAIL || env.smtp.user;
+    const res = await fetch('https://api.brevo.com/v3/smtp/email', {
+      method: 'POST',
+      headers: {
+        'api-key': brevoKey,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        sender: { name: 'LibraFlow', email: senderEmail },
+        to: [{ email: to }],
+        subject,
+        htmlContent: html,
+      }),
+    });
+    if (!res.ok) {
+      const errBody = await res.text();
+      throw new Error(`Brevo error: ${errBody}`);
+    }
+    return;
+  }
+
   const resendKey = process.env.RESEND_API_KEY;
   if (resendKey) {
     const res = await fetch('https://api.resend.com/emails', {
