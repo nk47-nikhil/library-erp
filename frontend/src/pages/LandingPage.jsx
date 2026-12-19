@@ -399,16 +399,16 @@ export default function LandingPage() {
       </section>
 
       {/* Student Membership Plans */}
-      <section id="plans" className="bg-gradient-to-b from-brand-950 to-[#0b0a22] py-16 text-white lg:py-20">
+      <section id="plans" className="bg-gradient-to-b from-[#eef0fb] via-[#f5f6fd] to-[#eef0fb] py-16 text-slate-900 lg:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-2xl text-center">
-            <span className="inline-block rounded-full bg-amber-400/15 px-3 py-1 text-xs font-bold uppercase tracking-wider text-amber-300">
+            <span className="inline-block rounded-full border border-brand-600/20 bg-white px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-brand-700 shadow-xs">
               Membership Plans
             </span>
-            <h2 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
+            <h2 className="mt-3 text-3xl font-bold tracking-tight text-brand-950 sm:text-4xl">
               Choose your study subscription
             </h2>
-            <p className="mt-2 text-sm text-indigo-100/80">
+            <p className="mt-2 text-sm text-slate-600">
               Subscribe online in 60 seconds and start studying from today.
             </p>
           </div>
@@ -419,58 +419,36 @@ export default function LandingPage() {
                 key={plan.code}
                 className={`relative flex flex-col justify-between rounded-3xl p-7 transition-all duration-200 hover:-translate-y-1 ${
                   plan.isPopular
-                    ? 'border-2 border-amber-400 bg-white text-slate-900 shadow-2xl'
-                    : 'border border-white/10 bg-white/5 text-white backdrop-blur-xs'
+                    ? 'border-2 border-brand-600 bg-white text-slate-900 shadow-2xl shadow-brand-600/15'
+                    : 'border border-indigo-950/10 bg-white/95 text-slate-900 shadow-md shadow-brand-950/5 hover:border-brand-500/40 hover:shadow-xl'
                 }`}
               >
                 {plan.isPopular && (
-                  <span className="absolute -top-3.5 right-6 rounded-full bg-amber-400 px-3 py-1 text-xs font-bold text-slate-950 shadow-sm">
+                  <span className="absolute -top-3.5 right-6 rounded-full bg-gradient-to-r from-brand-600 to-violet-600 px-3.5 py-1 text-xs font-bold text-white shadow-sm">
                     Most Popular
                   </span>
                 )}
 
                 <div>
                   <div className="flex items-center justify-between gap-2">
-                    <h3 className="text-lg font-bold">{plan.name}</h3>
+                    <h3 className="text-lg font-bold text-brand-950">{plan.name}</h3>
                     {plan.shiftLabel && (
-                      <span
-                        className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
-                          plan.isPopular
-                            ? 'bg-brand-50 text-brand-700'
-                            : 'bg-white/10 text-indigo-200'
-                        }`}
-                      >
+                      <span className="rounded-full bg-brand-50 px-2.5 py-0.5 text-[11px] font-semibold text-brand-700">
                         {plan.shiftLabel}
                       </span>
                     )}
                   </div>
 
                   <div className="mt-3 flex items-baseline gap-1">
-                    <span className="text-4xl font-bold">₹{plan.priceInr}</span>
-                    <span
-                      className={`text-sm ${
-                        plan.isPopular ? 'text-slate-500' : 'text-indigo-100/70'
-                      }`}
-                    >
-                      / {plan.durationDays} days
-                    </span>
+                    <span className="text-4xl font-bold text-brand-950">₹{plan.priceInr}</span>
+                    <span className="text-sm text-slate-500">/ {plan.durationDays} days</span>
                   </div>
-                  <p
-                    className={`mt-2 text-sm ${
-                      plan.isPopular ? 'text-slate-600' : 'text-indigo-100/80'
-                    }`}
-                  >
-                    {plan.description}
-                  </p>
+                  <p className="mt-2 text-sm text-slate-600">{plan.description}</p>
 
-                  <ul className="mt-6 space-y-2.5 text-sm">
+                  <ul className="mt-6 space-y-2.5 text-sm text-slate-700">
                     {(plan.features || []).map((f) => (
                       <li key={f} className="flex items-start gap-2">
-                        <CheckCircle2
-                          className={`mt-0.5 h-4 w-4 shrink-0 ${
-                            plan.isPopular ? 'text-brand-600' : 'text-amber-400'
-                          }`}
-                        />
+                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />
                         <span>{f}</span>
                       </li>
                     ))}
@@ -481,8 +459,8 @@ export default function LandingPage() {
                   to={user ? '/my-pass' : `/join?plan=${plan.code}`}
                   className={`mt-7 inline-flex items-center justify-center gap-1.5 rounded-xl px-4 py-3 text-sm font-semibold transition-colors ${
                     plan.isPopular
-                      ? 'bg-brand-600 text-white hover:bg-brand-700'
-                      : 'bg-white text-brand-950 hover:bg-brand-50'
+                      ? 'bg-brand-600 text-white shadow-md shadow-brand-600/20 hover:bg-brand-700'
+                      : 'border border-indigo-950/15 bg-[#f4f5fc] text-brand-950 hover:bg-brand-600 hover:text-white'
                   }`}
                 >
                   {user ? 'Renew / Upgrade' : 'Buy Plan'}
@@ -495,34 +473,50 @@ export default function LandingPage() {
       </section>
 
       {/* Visit & Timings */}
-      <section id="visit" className="border-t border-indigo-950/10 bg-white py-14">
-        <div className="mx-auto grid max-w-7xl gap-6 px-4 sm:px-6 md:grid-cols-3 lg:px-8">
-          <div className="rounded-2xl border border-indigo-950/10 bg-[#f4f5fc] p-5">
-            <div className="flex items-center gap-2 text-brand-700">
-              <Clock className="h-4 w-4" />
-              <span className="text-xs font-bold uppercase tracking-wide">Opening Hours</span>
+      <section id="visit" className="border-t border-indigo-950/10 bg-white py-16">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="grid items-center gap-8 rounded-3xl border border-indigo-950/10 bg-gradient-to-br from-[#f7f8fe] via-white to-[#eef0fb] p-6 shadow-sm sm:p-8 lg:grid-cols-12">
+            <div className="space-y-2 lg:col-span-4">
+              <p className="text-xs font-bold uppercase tracking-wider text-brand-600">
+                Visit Our Reading Room
+              </p>
+              <h2 className="text-2xl font-bold text-brand-950">
+                Walk in anytime during study hours
+              </h2>
+              <p className="text-xs leading-relaxed text-slate-600">
+                Drop by for a quick tour or activate your pass online and start studying right away.
+              </p>
             </div>
-            <p className="mt-2 text-sm font-semibold text-brand-950">
-              {library?.timings || '6:00 AM – 11:00 PM (Open All 7 Days)'}
-            </p>
-          </div>
-          <div className="rounded-2xl border border-indigo-950/10 bg-[#f4f5fc] p-5">
-            <div className="flex items-center gap-2 text-brand-700">
-              <MapPin className="h-4 w-4" />
-              <span className="text-xs font-bold uppercase tracking-wide">Address</span>
+
+            <div className="grid gap-4 sm:grid-cols-3 lg:col-span-8">
+              <div className="rounded-2xl border border-indigo-950/10 bg-white p-5 shadow-xs">
+                <div className="flex items-center gap-2 text-brand-700">
+                  <Clock className="h-4 w-4" />
+                  <span className="text-xs font-bold uppercase tracking-wide">Opening Hours</span>
+                </div>
+                <p className="mt-2 text-sm font-semibold text-brand-950">
+                  {library?.timings || '6:00 AM – 11:00 PM (Open All 7 Days)'}
+                </p>
+              </div>
+              <div className="rounded-2xl border border-indigo-950/10 bg-white p-5 shadow-xs">
+                <div className="flex items-center gap-2 text-brand-700">
+                  <MapPin className="h-4 w-4" />
+                  <span className="text-xs font-bold uppercase tracking-wide">Address</span>
+                </div>
+                <p className="mt-2 text-sm font-semibold text-brand-950">
+                  {library?.address || '2nd Floor, Knowledge Hub, New Delhi'}
+                </p>
+              </div>
+              <div className="rounded-2xl border border-indigo-950/10 bg-white p-5 shadow-xs">
+                <div className="flex items-center gap-2 text-brand-700">
+                  <Phone className="h-4 w-4" />
+                  <span className="text-xs font-bold uppercase tracking-wide">Front Desk</span>
+                </div>
+                <p className="mt-2 text-sm font-semibold text-brand-950">
+                  {library?.phone || '+91 98765 43210'}
+                </p>
+              </div>
             </div>
-            <p className="mt-2 text-sm font-semibold text-brand-950">
-              {library?.address || '2nd Floor, Knowledge Hub, New Delhi'}
-            </p>
-          </div>
-          <div className="rounded-2xl border border-indigo-950/10 bg-[#f4f5fc] p-5">
-            <div className="flex items-center gap-2 text-brand-700">
-              <Phone className="h-4 w-4" />
-              <span className="text-xs font-bold uppercase tracking-wide">Front Desk</span>
-            </div>
-            <p className="mt-2 text-sm font-semibold text-brand-950">
-              {library?.phone || '+91 98765 43210'}
-            </p>
           </div>
         </div>
       </section>
