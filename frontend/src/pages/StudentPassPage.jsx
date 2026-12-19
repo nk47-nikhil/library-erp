@@ -198,39 +198,56 @@ export default function StudentPassPage() {
           </div>
         </div>
 
-        {/* Quick Info */}
-        <div className="flex flex-col justify-between rounded-3xl border border-indigo-950/10 bg-white p-6 shadow-sm lg:col-span-6">
-          <div>
-            <div className="flex items-center gap-2 text-brand-700">
-              <Calendar className="h-4 w-4" />
-              <span className="text-xs font-bold uppercase tracking-wide">Library Timings</span>
+        {/* Library Photo & Timings Card */}
+        <div className="overflow-hidden rounded-3xl border border-indigo-950/10 bg-white shadow-sm lg:col-span-6">
+          <div className="relative h-36 w-full overflow-hidden">
+            <img
+              src="/hero-library.jpg"
+              alt="LibraFlow Reading Room"
+              className="h-full w-full object-cover"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-brand-950/80 via-brand-950/25 to-transparent" />
+            <div className="absolute bottom-3 left-5 right-5 flex items-center justify-between text-white">
+              <div className="flex items-center gap-1.5 text-xs font-semibold">
+                <Calendar className="h-3.5 w-3.5 text-amber-300" />
+                <span>Open All 7 Days</span>
+              </div>
+              <span className="rounded-full bg-white/20 px-2.5 py-0.5 text-[11px] font-semibold backdrop-blur-xs">
+                AC + High-Speed WiFi
+              </span>
             </div>
-            <p className="mt-1.5 text-base font-bold text-brand-950">
+          </div>
+
+          <div className="p-5">
+            <p className="text-xs font-bold uppercase tracking-wide text-brand-700">
+              Library Timings &amp; Location
+            </p>
+            <p className="mt-1 text-base font-bold text-brand-950">
               {user?.library?.timings || '6:00 AM – 11:00 PM (Open All 7 Days)'}
             </p>
             <p className="mt-1 text-xs text-slate-500">
               {user?.library?.address || 'Show your Member Code at the front desk for entry.'}
             </p>
-          </div>
 
-          {sandboxOrder && (
-            <div className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 p-4">
-              <div className="flex items-center gap-2 text-xs font-bold text-amber-900">
-                <ShieldCheck className="h-4 w-4 text-amber-600" />
-                Dev Sandbox Checkout
+            {sandboxOrder && (
+              <div className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 p-4">
+                <div className="flex items-center gap-2 text-xs font-bold text-amber-900">
+                  <ShieldCheck className="h-4 w-4 text-amber-600" />
+                  Dev Sandbox Checkout
+                </div>
+                <p className="mt-1 text-xs text-amber-800">
+                  Confirm simulated payment of ₹{sandboxOrder.plan.priceInr} for{' '}
+                  {sandboxOrder.plan.name}.
+                </p>
+                <button
+                  onClick={handleSandboxConfirm}
+                  className="mt-3 rounded-xl bg-brand-600 px-4 py-2 text-xs font-semibold text-white hover:bg-brand-700"
+                >
+                  Confirm &amp; Activate
+                </button>
               </div>
-              <p className="mt-1 text-xs text-amber-800">
-                Confirm simulated payment of ₹{sandboxOrder.plan.priceInr} for{' '}
-                {sandboxOrder.plan.name}.
-              </p>
-              <button
-                onClick={handleSandboxConfirm}
-                className="mt-3 rounded-xl bg-brand-600 px-4 py-2 text-xs font-semibold text-white hover:bg-brand-700"
-              >
-                Confirm &amp; Activate
-              </button>
-            </div>
-          )}
+            )}
+          </div>
         </div>
       </div>
 

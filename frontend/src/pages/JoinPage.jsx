@@ -181,11 +181,20 @@ export default function JoinPage() {
         <div className="grid gap-6 lg:grid-cols-12">
           {/* Plan Summary Sidebar */}
           <div className="space-y-4 lg:col-span-5">
-            <div className="rounded-3xl bg-gradient-to-br from-brand-950 via-brand-900 to-brand-700 p-6 text-white shadow-xl">
-              <p className="text-xs font-bold uppercase tracking-wider text-amber-300">
-                Select Study Pass
-              </p>
-              <div className="mt-4 space-y-2.5">
+            <div className="overflow-hidden rounded-3xl bg-gradient-to-br from-brand-950 via-brand-900 to-brand-700 text-white shadow-xl">
+              <div className="relative h-32 w-full overflow-hidden">
+                <img
+                  src="/hero-library.jpg"
+                  alt="Study Hall"
+                  className="h-full w-full object-cover opacity-65"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-brand-950 via-brand-950/30 to-transparent" />
+                <p className="absolute bottom-3 left-6 text-xs font-bold uppercase tracking-wider text-amber-300">
+                  Select Study Pass
+                </p>
+              </div>
+              <div className="p-6 pt-3">
+              <div className="space-y-2.5">
                 {plans.map((p) => {
                   const active = p.code === selectedPlanCode;
                   return (
@@ -225,6 +234,7 @@ export default function JoinPage() {
                   ))}
                 </ul>
               )}
+              </div>
             </div>
           </div>
 

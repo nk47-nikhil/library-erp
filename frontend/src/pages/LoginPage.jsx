@@ -44,20 +44,26 @@ export default function LoginPage() {
 
       <main className="flex flex-1 items-center justify-center px-4 py-10">
         <div className="grid w-full max-w-4xl overflow-hidden rounded-3xl border border-indigo-950/10 bg-white shadow-xl shadow-brand-950/10 lg:grid-cols-12">
-          <div className="hidden flex-col justify-between bg-gradient-to-br from-brand-950 via-brand-900 to-brand-700 p-8 text-white lg:col-span-5 lg:flex">
-            <div>
-              <span className="inline-block rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-amber-300">
+          <div className="relative hidden flex-col justify-between overflow-hidden bg-brand-950 p-8 text-white lg:col-span-5 lg:flex">
+            <img
+              src="/counter-library.jpg"
+              alt="LibraFlow Reading Room"
+              className="absolute inset-0 h-full w-full object-cover opacity-30"
+            />
+            <div className="absolute inset-0 bg-gradient-to-br from-brand-950/90 via-brand-900/80 to-brand-700/75" />
+            <div className="relative z-10">
+              <span className="inline-block rounded-full bg-white/15 px-3 py-1 text-xs font-semibold text-amber-300 backdrop-blur-xs">
                 Member &amp; Admin Portal
               </span>
               <h2 className="mt-4 text-2xl font-bold leading-snug">
                 Your digital study pass, always ready.
               </h2>
-              <p className="mt-2 text-sm text-indigo-100/80">
-                Check your active subscription, seat assignment, or renew your monthly/yearly pass in seconds.
+              <p className="mt-2 text-sm text-indigo-100/85">
+                Check your active subscription, expiry date, or renew your monthly/yearly pass in seconds.
               </p>
             </div>
 
-            <ul className="space-y-3 text-sm text-indigo-50">
+            <ul className="relative z-10 space-y-3 text-sm text-indigo-50">
               <li className="flex items-start gap-2.5">
                 <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
                 <span>View active pass validity &amp; expiry date</span>
