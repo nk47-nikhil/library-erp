@@ -60,7 +60,7 @@ export default function LoginPage() {
             <ul className="space-y-3 text-sm text-indigo-50">
               <li className="flex items-start gap-2.5">
                 <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
-                <span>View active pass validity &amp; seat number</span>
+                <span>View active pass validity &amp; expiry date</span>
               </li>
               <li className="flex items-start gap-2.5">
                 <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />

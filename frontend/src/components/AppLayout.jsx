@@ -174,11 +174,6 @@ export default function AppLayout() {
           </div>
 
           <div className="flex items-center gap-2.5">
-            {user?.seatNo && (
-              <span className="rounded-full bg-amber-100 px-2.5 py-1 text-[11px] font-semibold text-amber-800">
-                Seat {user.seatNo}
-              </span>
-            )}
             <span className="rounded-full bg-brand-600 px-3 py-1 text-xs font-semibold capitalize text-white shadow-xs">
               {user?.role}
             </span>

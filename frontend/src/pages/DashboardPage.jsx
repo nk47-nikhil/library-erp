@@ -4,7 +4,7 @@ import {
   Users,
   IndianRupee,
   AlertTriangle,
-  Armchair,
+  BadgeCheck,
   MessageCircle,
   Settings,
   X,
@@ -114,10 +114,10 @@ export default function DashboardPage() {
       accent: 'bg-amber-500 text-white',
     },
     {
-      label: 'Seat Occupancy',
-      value: `${kpis.activeMembers ?? 0} / ${kpis.totalSeats ?? 100}`,
-      sub: 'Total reading hall capacity',
-      icon: Armchair,
+      label: 'Total Registered',
+      value: kpis.totalStudents ?? 0,
+      sub: 'All student accounts',
+      icon: BadgeCheck,
       accent: 'bg-indigo-950 text-white',
     },
   ];
@@ -241,7 +241,7 @@ export default function DashboardPage() {
                 const phone = (s.user?.phone || '').replace(/\D/g, '');
                 const endStr = new Date(s.endsAt).toLocaleDateString('en-IN');
                 const waText = encodeURIComponent(
-                  `Hi ${s.user?.name}, your ${s.planName} at ${data?.library?.name || 'our library'} expires on ${endStr}. Please renew your pass to keep your seat active.`
+                  `Hi ${s.user?.name}, your ${s.planName} at ${data?.library?.name || 'our library'} expires on ${endStr}. Please renew your pass to continue uninterrupted access.`
                 );
                 return (
                   <div
@@ -344,24 +344,13 @@ export default function DashboardPage() {
                   className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
                 />
               </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="mb-1 block text-xs font-semibold text-slate-600">City</label>
-                  <input
-                    value={libForm.city}
-                    onChange={(e) => setLibForm({ ...libForm, city: e.target.value })}
-                    className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
-                  />
-                </div>
-                <div>
-                  <label className="mb-1 block text-xs font-semibold text-slate-600">Total Seats</label>
-                  <input
-                    type="number"
-                    value={libForm.totalSeats}
-                    onChange={(e) => setLibForm({ ...libForm, totalSeats: e.target.value })}
-                    className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
-                  />
-                </div>
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-slate-600">City</label>
+                <input
+                  value={libForm.city}
+                  onChange={(e) => setLibForm({ ...libForm, city: e.target.value })}
+                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
+                />
               </div>
               <div>
                 <label className="mb-1 block text-xs font-semibold text-slate-600">Timings</label>

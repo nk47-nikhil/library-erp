@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Plus, Search, IndianRupee, MessageCircle, Armchair, X } from 'lucide-react';
+import { Plus, Search, IndianRupee, MessageCircle, X } from 'lucide-react';
 import { apiFetch } from '../lib/api';
 
 const STATUS_BADGES = {
@@ -17,14 +17,11 @@ export default function MembersPage() {
   const [error, setError] = useState('');
 
   const [addOpen, setAddOpen] = useState(false);
-  const [form, setForm] = useState({ name: '', email: '', phone: '', password: '', seatNo: '' });
+  const [form, setForm] = useState({ name: '', email: '', phone: '', password: '' });
 
   const [payStudent, setPayStudent] = useState(null);
   const [payPlanId, setPayPlanId] = useState('');
   const [payMode, setPayMode] = useState('cash');
-
-  const [seatStudent, setSeatStudent] = useState(null);
-  const [seatValue, setSeatValue] = useState('');
 
   async function load(q = search) {
     setLoading(true);
@@ -65,7 +62,7 @@ export default function MembersPage() {
         body: JSON.stringify(form),
       });
       setAddOpen(false);
-      setForm({ name: '', email: '', phone: '', password: '', seatNo: '' });
+      setForm({ name: '', email: '', phone: '', password: '' });
       await load();
     } catch (err) {
       setError(err.message);
@@ -92,21 +89,6 @@ export default function MembersPage() {
     }
   }
 
-  async function handleSaveSeat(e) {
-    e.preventDefault();
-    if (!seatStudent) return;
-    try {
-      await apiFetch(`/members/${seatStudent.id}`, {
-        method: 'PATCH',
-        body: JSON.stringify({ seatNo: seatValue.trim() || null }),
-      });
-      setSeatStudent(null);
-      await load();
-    } catch (err) {
-      setError(err.message);
-    }
-  }
-
   async function handleToggleActive(m) {
     await apiFetch(`/members/${m.id}`, {
       method: 'PATCH',
@@ -121,7 +103,7 @@ export default function MembersPage() {
         <div>
           <h1 className="text-2xl font-bold text-brand-950">Students &amp; Subscriptions</h1>
           <p className="text-sm text-slate-500">
-            Manage study hall students, assign seats, and record counter renewals.
+            Manage study hall students and record counter renewals.
           </p>
         </div>
         <button
@@ -151,7 +133,7 @@ export default function MembersPage() {
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search by name, email, member code, or seat..."
+            placeholder="Search by name, email, or member code..."
             className="w-full rounded-xl border border-indigo-950/10 bg-white py-2.5 pl-10 pr-4 text-sm outline-none focus:border-brand-600"
           />
         </div>
@@ -174,7 +156,6 @@ export default function MembersPage() {
               <thead className="border-b border-indigo-950/10 bg-brand-50 text-xs font-semibold uppercase text-brand-950">
                 <tr>
                   <th className="px-4 py-3">Student</th>
-                  <th className="px-4 py-3">Seat</th>
                   <th className="px-4 py-3">Active Plan</th>
                   <th className="px-4 py-3">Status</th>
                   <th className="px-4 py-3 text-right">Actions</th>
@@ -194,18 +175,6 @@ export default function MembersPage() {
                         <p className="text-xs text-slate-500">
                           {m.memberCode} · {m.email}
                         </p>
-                      </td>
-                      <td className="px-4 py-3">
-                        <button
-                          onClick={() => {
-                            setSeatStudent(m);
-                            setSeatValue(m.seatNo || '');
-                          }}
-                          className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-brand-50"
-                        >
-                          <Armchair className="h-3.5 w-3.5 text-brand-600" />
-                          {m.seatNo || 'Assign'}
-                        </button>
                       </td>
                       <td className="px-4 py-3 text-xs">
                         {sub ? (
@@ -294,20 +263,12 @@ export default function MembersPage() {
                 onChange={(e) => setForm({ ...form, email: e.target.value })}
                 className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
               />
-              <div className="grid grid-cols-2 gap-3">
-                <input
-                  placeholder="Phone / WhatsApp"
-                  value={form.phone}
-                  onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
-                />
-                <input
-                  placeholder="Seat No (e.g. A-12)"
-                  value={form.seatNo}
-                  onChange={(e) => setForm({ ...form, seatNo: e.target.value })}
-                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
-                />
-              </div>
+              <input
+                placeholder="Phone / WhatsApp"
+                value={form.phone}
+                onChange={(e) => setForm({ ...form, phone: e.target.value })}
+                className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
+              />
               <input
                 type="password"
                 placeholder="Password (optional — defaults to Member Code)"
@@ -372,40 +333,6 @@ export default function MembersPage() {
               >
                 Confirm &amp; Activate Pass
               </button>
-            </form>
-          </div>
-        </div>
-      )}
-
-      {/* Assign Seat Modal */}
-      {seatStudent && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-2xl">
-            <h2 className="text-base font-bold text-brand-950">
-              Assign Seat — {seatStudent.name}
-            </h2>
-            <form onSubmit={handleSaveSeat} className="mt-3 space-y-3">
-              <input
-                placeholder="e.g. A-12"
-                value={seatValue}
-                onChange={(e) => setSeatValue(e.target.value)}
-                className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
-              />
-              <div className="flex justify-end gap-2">
-                <button
-                  type="button"
-                  onClick={() => setSeatStudent(null)}
-                  className="rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="rounded-xl bg-brand-600 px-4 py-2 text-xs font-semibold text-white"
-                >
-                  Save Seat
-                </button>
-              </div>
             </form>
           </div>
         </div>

@@ -180,10 +180,8 @@ export default function StudentPassPage() {
               <p className="mt-0.5 font-bold">{activeSub ? `${daysLeft} days` : '0 days'}</p>
             </div>
             <div>
-              <p className="text-[11px] uppercase tracking-wide text-indigo-200">Seat / Shift</p>
-              <p className="mt-0.5 font-bold">
-                {user?.seatNo ? `Seat ${user.seatNo}` : 'Open Seating'}
-              </p>
+              <p className="text-[11px] uppercase tracking-wide text-indigo-200">Study Access</p>
+              <p className="mt-0.5 font-bold">{user?.shift || 'Full Day Access'}</p>
             </div>
             <div>
               <p className="text-[11px] uppercase tracking-wide text-indigo-200">Valid Until</p>
