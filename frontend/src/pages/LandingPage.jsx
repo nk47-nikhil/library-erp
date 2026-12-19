@@ -287,11 +287,11 @@ export default function LandingPage() {
           <div className="relative animate-fade-up lg:col-span-6" style={{ animationDelay: '90ms' }}>
             <div className="relative overflow-hidden rounded-3xl border border-white/80 bg-white p-2 shadow-2xl shadow-brand-950/15">
               <img
-                src="/images/library-hero.jpg"
+                src="/hero-library.jpg"
                 alt="Students studying in a peaceful reading room"
-                className="h-[340px] w-full rounded-2xl object-cover sm:h-[420px]"
+                className="h-[340px] w-full rounded-2xl object-cover transition-transform duration-500 hover:scale-[1.02] sm:h-[420px]"
               />
-              <div className="pointer-events-none absolute inset-2 rounded-2xl bg-gradient-to-t from-brand-950/45 via-transparent to-transparent" />
+              <div className="pointer-events-none absolute inset-2 rounded-2xl bg-gradient-to-t from-brand-950/50 via-transparent to-transparent" />
             </div>
 
             <div className="absolute -bottom-4 left-4 rounded-2xl border border-indigo-950/10 bg-white/95 px-4 py-3 shadow-xl backdrop-blur-md sm:left-6">
@@ -336,6 +336,64 @@ export default function LandingPage() {
                 </div>
               );
             })}
+          </div>
+        </div>
+      </section>
+
+      {/* How It Works + Real Reading Room Photo */}
+      <section className="border-y border-indigo-950/10 bg-white py-16 lg:py-20">
+        <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
+          <div className="lg:col-span-6">
+            <div className="overflow-hidden rounded-3xl border border-indigo-950/10 shadow-xl shadow-brand-950/10">
+              <img
+                src="/counter-library.jpg"
+                alt="Library reception desk and study hall"
+                className="h-[320px] w-full object-cover transition-transform duration-500 hover:scale-[1.02] sm:h-[380px]"
+              />
+            </div>
+          </div>
+          <div className="space-y-6 lg:col-span-6">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-wider text-brand-600">
+                Simple 3-Step Onboarding
+              </p>
+              <h2 className="mt-2 text-3xl font-bold tracking-tight text-brand-950">
+                Join online in 60 seconds, walk in &amp; start studying
+              </h2>
+            </div>
+
+            <div className="space-y-4">
+              {[
+                {
+                  step: '01',
+                  title: 'Pick a Monthly, Quarterly, or Yearly Plan',
+                  desc: 'Compare transparent pricing and choose the duration that fits your exam schedule.',
+                },
+                {
+                  step: '02',
+                  title: 'Verify Email & Pay Securely',
+                  desc: 'Sign up with instant OTP verification and pay via UPI, Cards, or Netbanking.',
+                },
+                {
+                  step: '03',
+                  title: 'Show Your Digital Pass & Study',
+                  desc: 'Access your active pass anytime from your phone and renew with a single tap.',
+                },
+              ].map((s) => (
+                <div
+                  key={s.step}
+                  className="flex items-start gap-4 rounded-2xl border border-indigo-950/10 bg-[#f4f5fc] p-5 transition-colors hover:bg-brand-50/70"
+                >
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-600 text-xs font-bold text-white shadow-xs">
+                    {s.step}
+                  </span>
+                  <div>
+                    <h3 className="text-sm font-bold text-brand-950">{s.title}</h3>
+                    <p className="mt-1 text-xs leading-relaxed text-slate-600">{s.desc}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </section>
@@ -470,12 +528,79 @@ export default function LandingPage() {
       </section>
 
       {/* Footer */}
-      <footer className="border-t border-white/10 bg-[#0b0a22] py-8 text-indigo-100/75">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 text-xs sm:flex-row sm:px-6 lg:px-8">
-          <div className="flex items-center gap-3">
-            <BrandLogo light />
+      <footer className="border-t border-white/10 bg-[#0b0a22] pt-14 pb-8 text-indigo-100/75">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="grid gap-10 pb-10 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="space-y-3">
+              <BrandLogo light />
+              <p className="max-w-xs text-xs leading-relaxed text-indigo-100/70">
+                {library?.name || 'LibraFlow Reading Room'} — a calm, AC, WiFi-enabled study space
+                built for focused exam preparation.
+              </p>
+              <span className="inline-block rounded-full border border-indigo-400/20 bg-indigo-950/60 px-3 py-1 text-[11px] font-medium text-indigo-300">
+                Open All 7 Days
+              </span>
+            </div>
+
+            <div>
+              <h4 className="text-xs font-bold uppercase tracking-wider text-white">Explore</h4>
+              <ul className="mt-3 space-y-2 text-xs">
+                <li>
+                  <a href="#facilities" className="hover:text-white">
+                    Facilities
+                  </a>
+                </li>
+                <li>
+                  <a href="#plans" className="hover:text-white">
+                    Membership Plans
+                  </a>
+                </li>
+                <li>
+                  <a href="#visit" className="hover:text-white">
+                    Timings &amp; Location
+                  </a>
+                </li>
+              </ul>
+            </div>
+
+            <div>
+              <h4 className="text-xs font-bold uppercase tracking-wider text-white">Members</h4>
+              <ul className="mt-3 space-y-2 text-xs">
+                <li>
+                  <Link to="/join" className="hover:text-white">
+                    Buy a Study Pass
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/login" className="hover:text-white">
+                    Member Login
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/my-pass" className="hover:text-white">
+                    My Digital Pass
+                  </Link>
+                </li>
+              </ul>
+            </div>
+
+            <div>
+              <h4 className="text-xs font-bold uppercase tracking-wider text-white">Visit Us</h4>
+              <ul className="mt-3 space-y-2 text-xs text-indigo-100/70">
+                <li>{library?.timings || '6:00 AM – 11:00 PM'}</li>
+                <li>{library?.address || '2nd Floor, Knowledge Hub, New Delhi'}</li>
+                <li>{library?.phone || '+91 98765 43210'}</li>
+              </ul>
+            </div>
           </div>
-          <p>© {new Date().getFullYear()} {library?.name || 'LibraFlow Reading Room'}. All rights reserved.</p>
+
+          <div className="flex flex-col items-center justify-between gap-3 border-t border-white/10 pt-6 text-xs sm:flex-row">
+            <p>
+              © {new Date().getFullYear()} {library?.name || 'LibraFlow Reading Room'}. All rights
+              reserved.
+            </p>
+            <p className="text-indigo-100/50">Study Hall &amp; Subscription Portal</p>
+          </div>
         </div>
       </footer>
     </div>

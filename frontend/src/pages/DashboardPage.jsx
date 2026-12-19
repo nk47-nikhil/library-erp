@@ -148,26 +148,43 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      {/* KPI Cards */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {cards.map((c) => {
-          const Icon = c.icon;
-          return (
-            <div
-              key={c.label}
-              className="rounded-2xl border border-indigo-950/10 bg-white p-5 shadow-sm shadow-brand-950/5"
-            >
-              <div className="flex items-center justify-between">
-                <p className="text-xs font-semibold text-slate-500">{c.label}</p>
-                <span className={`flex h-9 w-9 items-center justify-center rounded-xl ${c.accent}`}>
-                  <Icon className="h-4 w-4" />
-                </span>
+      {/* Spotlight Banner + KPI Cards */}
+      <div className="grid gap-4 lg:grid-cols-12">
+        <div className="relative overflow-hidden rounded-3xl border border-indigo-950/10 bg-brand-950 shadow-lg lg:col-span-4">
+          <img
+            src="/hero-library.jpg"
+            alt="Study hall"
+            className="h-full min-h-[160px] w-full object-cover opacity-55"
+          />
+          <div className="absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-brand-950 via-brand-950/50 to-transparent p-5 text-white">
+            <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-0.5 text-[11px] font-semibold text-amber-300 backdrop-blur-xs">
+              Live Study Hall
+            </span>
+            <p className="mt-2 text-lg font-bold">{data?.library?.name || 'LibraFlow Reading Room'}</p>
+            <p className="text-xs text-indigo-200">{data?.library?.timings || '6:00 AM – 11:00 PM'}</p>
+          </div>
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-2 lg:col-span-8">
+          {cards.map((c) => {
+            const Icon = c.icon;
+            return (
+              <div
+                key={c.label}
+                className="rounded-2xl border border-indigo-950/10 bg-white p-5 shadow-sm shadow-brand-950/5 transition-all hover:-translate-y-0.5 hover:shadow-md"
+              >
+                <div className="flex items-center justify-between">
+                  <p className="text-xs font-semibold text-slate-500">{c.label}</p>
+                  <span className={`flex h-9 w-9 items-center justify-center rounded-xl ${c.accent}`}>
+                    <Icon className="h-4 w-4" />
+                  </span>
+                </div>
+                <p className="mt-3 text-2xl font-bold text-brand-950">{c.value}</p>
+                <p className="mt-1 text-xs text-slate-500">{c.sub}</p>
               </div>
-              <p className="mt-3 text-2xl font-bold text-brand-950">{c.value}</p>
-              <p className="mt-1 text-xs text-slate-500">{c.sub}</p>
-            </div>
-          );
-        })}
+            );
+          })}
+        </div>
       </div>
 
       {/* Chart + Expiring Soon */}
