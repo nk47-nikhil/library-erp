@@ -5,22 +5,55 @@ const transporter = nodemailer.createTransport({
   host: env.smtp.host,
   port: env.smtp.port,
   secure: env.smtp.port === 465,
+  connectionTimeout: 5000,
+  greetingTimeout: 5000,
+  socketTimeout: 7000,
   auth: {
     user: env.smtp.user,
     pass: env.smtp.pass,
   },
 });
 
-export async function sendOtpEmail({ to, otp, libraryName }) {
+async function sendEmail({ to, subject, html }) {
+  const resendKey = process.env.RESEND_API_KEY;
+  if (resendKey) {
+    const res = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${resendKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        from: process.env.RESEND_FROM || 'LibraFlow <onboarding@resend.dev>',
+        to: [to],
+        subject,
+        html,
+      }),
+    });
+    if (!res.ok) {
+      const errBody = await res.text();
+      throw new Error(`Resend error: ${errBody}`);
+    }
+    return;
+  }
+
   await transporter.sendMail({
     from: env.smtp.from,
     to,
-    subject: `${otp} is your LibraryERP verification code`,
+    subject,
+    html,
+  });
+}
+
+export async function sendOtpEmail({ to, otp, libraryName }) {
+  await sendEmail({
+    to,
+    subject: `${otp} is your LibraFlow verification code`,
     html: `
       <div style="font-family: Inter, Arial, sans-serif; max-width: 480px; margin: 0 auto; padding: 24px; border: 1px solid #e2e8f0; border-radius: 12px;">
         <h2 style="margin: 0 0 8px; color: #1e1b4b;">Verify your email</h2>
         <p style="margin: 0 0 20px; color: #475569; font-size: 14px;">
-          Use this 6-digit code to finish creating <strong>${libraryName || 'your library'}</strong> on LibraryERP:
+          Use this 6-digit code to finish creating your account at <strong>${libraryName || 'LibraFlow'}</strong>:
         </p>
         <div style="background: #eef2ff; color: #312e81; font-size: 28px; font-weight: 700; letter-spacing: 6px; text-align: center; padding: 14px; border-radius: 10px;">
           ${otp}
