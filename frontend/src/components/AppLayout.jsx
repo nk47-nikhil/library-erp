@@ -33,7 +33,7 @@ function SidebarContent({ expanded, links, user, onClose, onLogout }) {
           expanded ? 'justify-between px-4' : 'justify-center px-2'
         }`}
       >
-        <BrandLogo showText={expanded} light />
+        <BrandLogo showText={expanded} light logoUrl={user?.library?.logoUrl} />
         <button
           onClick={onClose}
           className="rounded-lg p-1.5 text-slate-300 hover:bg-white/10 lg:hidden"

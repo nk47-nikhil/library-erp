@@ -16,6 +16,9 @@ model Library {
   phone             String?
   address           String?
   timings           String?  @default("6:00 AM – 11:00 PM (Open All 7 Days)")
+  tagline           String?
+  logoUrl           String?  @map("logo_url")
+  heroImageUrl      String?  @map("hero_image_url")
   totalSeats        Int      @default(100) @map("total_seats")
   paymentGateway    String   @default("razorpay") @map("payment_gateway")
   razorpayKeyId     String?  @map("razorpay_key_id")

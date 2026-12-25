@@ -60,10 +60,13 @@ export default function DashboardPage() {
       if (res.library) {
         setLibForm({
           name: res.library.name || '',
+          tagline: res.library.tagline || '',
           city: res.library.city || '',
           phone: res.library.phone || '',
           address: res.library.address || '',
           timings: res.library.timings || '',
+          logoUrl: res.library.logoUrl || '',
+          heroImageUrl: res.library.heroImageUrl || '',
           totalSeats: res.library.totalSeats || 100,
         });
       }
@@ -76,15 +79,28 @@ export default function DashboardPage() {
     load();
   }, []);
 
+  function handleImageUpload(field, file) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => setLibForm((prev) => ({ ...prev, [field]: reader.result }));
+    reader.readAsDataURL(file);
+  }
+
   async function handleSaveLibrary(e) {
     e.preventDefault();
     setSaving(true);
     try {
       await apiFetch('/dashboard/library', {
         method: 'PATCH',
-        body: JSON.stringify(libForm),
+        body: JSON.stringify({
+          ...libForm,
+          tagline: libForm.tagline || null,
+          logoUrl: libForm.logoUrl || null,
+          heroImageUrl: libForm.heroImageUrl || null,
+        }),
       });
       setEditOpen(false);
+      setToast('Library branding & settings saved');
       await load();
     } finally {
       setSaving(false);
@@ -396,6 +412,45 @@ export default function DashboardPage() {
                   onChange={(e) => setLibForm({ ...libForm, name: e.target.value })}
                   className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
                 />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-slate-600">Tagline (Hero &amp; Footer)</label>
+                <input
+                  value={libForm.tagline || ''}
+                  onChange={(e) => setLibForm({ ...libForm, tagline: e.target.value })}
+                  placeholder="Pick a Monthly, Quarterly, or Yearly study pass..."
+                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-slate-600">Icon / Favicon (URL or Upload)</label>
+                <div className="flex gap-2">
+                  <input
+                    value={libForm.logoUrl || ''}
+                    onChange={(e) => setLibForm({ ...libForm, logoUrl: e.target.value })}
+                    placeholder="https://... or upload image"
+                    className="flex-1 rounded-xl border border-slate-200 px-3 py-2 text-sm"
+                  />
+                  <label className="cursor-pointer rounded-xl border border-indigo-200 bg-brand-50 px-3 py-2 text-xs font-semibold text-brand-950 hover:bg-brand-100">
+                    Upload
+                    <input type="file" accept="image/*" className="hidden" onChange={(e) => handleImageUpload('logoUrl', e.target.files?.[0])} />
+                  </label>
+                </div>
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-slate-600">Front Hero Image (URL or Upload)</label>
+                <div className="flex gap-2">
+                  <input
+                    value={libForm.heroImageUrl || ''}
+                    onChange={(e) => setLibForm({ ...libForm, heroImageUrl: e.target.value })}
+                    placeholder="https://... or upload image"
+                    className="flex-1 rounded-xl border border-slate-200 px-3 py-2 text-sm"
+                  />
+                  <label className="cursor-pointer rounded-xl border border-indigo-200 bg-brand-50 px-3 py-2 text-xs font-semibold text-brand-950 hover:bg-brand-100">
+                    Upload
+                    <input type="file" accept="image/*" className="hidden" onChange={(e) => handleImageUpload('heroImageUrl', e.target.files?.[0])} />
+                  </label>
+                </div>
               </div>
               <div>
                 <label className="mb-1 block text-xs font-semibold text-slate-600">City</label>

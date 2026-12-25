@@ -82,10 +82,13 @@ router.get('/', authenticate, authorize('admin'), async (_req, res) => {
 router.patch('/library', authenticate, authorize('admin'), async (req, res) => {
   const schema = z.object({
     name: z.string().trim().min(2).optional(),
+    tagline: z.string().trim().nullable().optional(),
     city: z.string().trim().optional(),
     phone: z.string().trim().optional(),
     address: z.string().trim().optional(),
     timings: z.string().trim().optional(),
+    logoUrl: z.string().trim().nullable().optional(),
+    heroImageUrl: z.string().trim().nullable().optional(),
     totalSeats: z.coerce.number().int().min(1).max(5000).optional(),
   });
   const parsed = schema.safeParse(req.body);

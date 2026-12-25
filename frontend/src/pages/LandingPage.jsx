@@ -130,7 +130,18 @@ export default function LandingPage() {
     fetch(`${API_URL}/auth/library-info`)
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
-        if (data?.library) setLibrary(data.library);
+        if (data?.library) {
+          setLibrary(data.library);
+          if (data.library.logoUrl) {
+            let link = document.querySelector("link[rel='icon']");
+            if (!link) {
+              link = document.createElement('link');
+              link.rel = 'icon';
+              document.head.appendChild(link);
+            }
+            link.href = data.library.logoUrl;
+          }
+        }
       })
       .catch(() => {});
   }, []);
@@ -141,7 +152,7 @@ export default function LandingPage() {
       <header className="sticky top-0 z-30 border-b border-indigo-950/10 bg-white/90 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
           <Link to="/" className="flex items-center gap-2">
-            <BrandLogo />
+            <BrandLogo logoUrl={library?.logoUrl} />
           </Link>
 
           <nav className="hidden items-center gap-8 text-sm font-medium text-slate-600 md:flex">
@@ -251,8 +262,8 @@ export default function LandingPage() {
             </h1>
 
             <p className="mt-4 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg">
-              Pick a Monthly, Quarterly, or Yearly study pass, walk in with your digital pass, and
-              enjoy AC seating, high-speed WiFi, and zero distractions.
+              {library?.tagline ||
+                'Pick a Monthly, Quarterly, or Yearly study pass, walk in with your digital pass, and enjoy AC seating, high-speed WiFi, and zero distractions.'}
             </p>
 
             <div className="mt-7 flex flex-wrap items-center gap-3.5">
@@ -287,7 +298,7 @@ export default function LandingPage() {
           <div className="relative animate-fade-up lg:col-span-6" style={{ animationDelay: '90ms' }}>
             <div className="relative overflow-hidden rounded-3xl border border-white/80 bg-white p-2 shadow-2xl shadow-brand-950/15">
               <img
-                src="/hero-library.jpg"
+                src={library?.heroImageUrl || '/hero-library.jpg'}
                 alt="Students studying in a peaceful reading room"
                 className="h-[340px] w-full rounded-2xl object-cover transition-transform duration-500 hover:scale-[1.02] sm:h-[420px]"
               />
@@ -526,7 +537,7 @@ export default function LandingPage() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid gap-10 pb-10 sm:grid-cols-2 lg:grid-cols-4">
             <div className="space-y-3">
-              <BrandLogo light />
+              <BrandLogo light logoUrl={library?.logoUrl} />
               <p className="max-w-xs text-xs leading-relaxed text-indigo-100/70">
                 {library?.name || 'LibraFlow Reading Room'} — a calm, AC, WiFi-enabled study space
                 built for focused exam preparation.

@@ -1,8 +1,8 @@
-export default function BrandLogo({ showText = true, light = false }) {
+export default function BrandLogo({ showText = true, light = false, logoUrl = '' }) {
   return (
     <div className="flex items-center gap-2.5">
       <img
-        src="/logo.jpg"
+        src={logoUrl || '/logo.jpg'}
         alt="LibraFlow"
         className="h-9 w-9 shrink-0 rounded-xl object-cover shadow-xs ring-1 ring-indigo-950/15"
       />
