@@ -7,11 +7,13 @@ import {
   BadgeCheck,
   MessageCircle,
   Mail,
+  CreditCard,
   Settings,
   X,
 } from 'lucide-react';
 import { apiFetch } from '../lib/api';
 import SendMailModal from '../components/SendMailModal';
+import PaymentSettingsModal from '../components/PaymentSettingsModal';
 
 function buildChartPaths(points) {
   const w = 640;
@@ -45,6 +47,7 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState(true);
   const [activePoint, setActivePoint] = useState(null);
   const [editOpen, setEditOpen] = useState(false);
+  const [paySettingsOpen, setPaySettingsOpen] = useState(false);
   const [libForm, setLibForm] = useState({});
   const [saving, setSaving] = useState(false);
   const [mailTarget, setMailTarget] = useState(null);
@@ -140,7 +143,14 @@ export default function DashboardPage() {
             Track active student passes, monthly collections, and upcoming renewals.
           </p>
         </div>
-        <div className="flex items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <button
+            onClick={() => setPaySettingsOpen(true)}
+            className="inline-flex items-center gap-2 rounded-xl border border-indigo-950/15 bg-white px-4 py-2 text-xs font-semibold text-brand-950 shadow-xs hover:bg-brand-50"
+          >
+            <CreditCard className="h-4 w-4 text-brand-600" />
+            Payment Settings
+          </button>
           <button
             onClick={() => setEditOpen(true)}
             className="inline-flex items-center gap-2 rounded-xl border border-indigo-950/15 bg-white px-4 py-2 text-xs font-semibold text-brand-950 shadow-xs hover:bg-brand-50"
@@ -449,6 +459,11 @@ export default function DashboardPage() {
           onSent={(m) => setToast(m)}
         />
       )}
+      <PaymentSettingsModal
+        open={paySettingsOpen}
+        onClose={() => setPaySettingsOpen(false)}
+        onSaved={(m) => setToast(m)}
+      />
     </div>
   );
 }

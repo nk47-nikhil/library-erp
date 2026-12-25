@@ -1,20 +1,15 @@
 import { Router } from 'express';
 import crypto from 'node:crypto';
-import Razorpay from 'razorpay';
 import { z } from 'zod';
 import { prisma } from '../db/database.js';
-import { env } from '../config/env.js';
 import { authenticate, authorize } from '../middleware/auth.js';
+import {
+  createGatewayOrder,
+  resolveGatewayConfig,
+  verifyGatewayPayment,
+} from '../services/paymentGateway.js';
 
 const router = Router();
-
-function getRazorpayClient() {
-  if (!env.razorpay.keyId || !env.razorpay.keySecret) return null;
-  return new Razorpay({
-    key_id: env.razorpay.keyId,
-    key_secret: env.razorpay.keySecret,
-  });
-}
 
 async function getMainLibraryId(userLibraryId) {
   if (userLibraryId) return userLibraryId;
@@ -52,13 +47,21 @@ router.post('/create-order', authenticate, async (req, res) => {
 
   const receiptNo = `RCPT-${Date.now()}-${crypto.randomInt(100, 999)}`;
   const now = new Date();
-  const rzp = getRazorpayClient();
+  const [library, user] = await Promise.all([
+    prisma.library.findUnique({ where: { id: libraryId } }),
+    prisma.user.findUnique({ where: { id: req.user.id } }),
+  ]);
 
-  if (!rzp) {
-    if (env.nodeEnv === 'production') {
-      return res.status(503).json({ error: 'Payment gateway not configured' });
-    }
-    const orderId = `order_dev_${crypto.randomBytes(6).toString('hex')}`;
+  try {
+    const config = resolveGatewayConfig(library);
+    const order = await createGatewayOrder({
+      config,
+      amountInr: plan.priceInr,
+      receiptNo,
+      customer: user || { id: req.user.id },
+      notes: { userId: String(req.user.id), planId: String(plan.id), planName: plan.name, description: plan.name },
+    });
+
     await prisma.studentSubscription.create({
       data: {
         libraryId,
@@ -69,51 +72,19 @@ router.post('/create-order', authenticate, async (req, res) => {
         startsAt: now,
         endsAt: now,
         status: 'pending',
-        paymentMode: 'sandbox',
-        razorpayOrderId: orderId,
+        paymentMode: order.mode,
+        razorpayOrderId: order.orderId,
         receiptNo,
       },
     });
-    return res.json({
-      mode: 'sandbox',
-      orderId,
-      amount: plan.priceInr * 100,
-      currency: 'INR',
+
+    res.json({
+      ...order,
       plan: { id: plan.id, name: plan.name, durationDays: plan.durationDays, priceInr: plan.priceInr },
     });
+  } catch (err) {
+    res.status(503).json({ error: err.message });
   }
-
-  const order = await rzp.orders.create({
-    amount: plan.priceInr * 100,
-    currency: 'INR',
-    receipt: receiptNo,
-    notes: { userId: String(req.user.id), planId: String(plan.id), planName: plan.name },
-  });
-
-  await prisma.studentSubscription.create({
-    data: {
-      libraryId,
-      userId: req.user.id,
-      planId: plan.id,
-      planName: plan.name,
-      amount: plan.priceInr,
-      startsAt: now,
-      endsAt: now,
-      status: 'pending',
-      paymentMode: 'razorpay',
-      razorpayOrderId: order.id,
-      receiptNo,
-    },
-  });
-
-  res.json({
-    mode: 'razorpay',
-    keyId: env.razorpay.keyId,
-    orderId: order.id,
-    amount: order.amount,
-    currency: order.currency,
-    plan: { id: plan.id, name: plan.name, durationDays: plan.durationDays, priceInr: plan.priceInr },
-  });
 });
 
 // POST /api/subscriptions/verify — Verify Razorpay or Sandbox payment & activate pass
@@ -131,7 +102,7 @@ router.post('/verify', authenticate, async (req, res) => {
   const { razorpayOrderId, razorpayPaymentId, razorpaySignature } = parsed.data;
   const sub = await prisma.studentSubscription.findUnique({
     where: { razorpayOrderId },
-    include: { plan: true },
+    include: { plan: true, library: true },
   });
 
   if (!sub || sub.userId !== req.user.id) {
@@ -141,18 +112,17 @@ router.post('/verify', authenticate, async (req, res) => {
     return res.json({ subscription: sub });
   }
 
-  if (sub.paymentMode === 'razorpay') {
-    if (!razorpayPaymentId || !razorpaySignature) {
-      return res.status(400).json({ error: 'Missing Razorpay signature' });
-    }
-    const expected = crypto
-      .createHmac('sha256', env.razorpay.keySecret)
-      .update(`${razorpayOrderId}|${razorpayPaymentId}`)
-      .digest('hex');
-
-    if (expected !== razorpaySignature) {
-      return res.status(400).json({ error: 'Invalid payment signature' });
-    }
+  let verified;
+  try {
+    verified = await verifyGatewayPayment({
+      config: resolveGatewayConfig(sub.library),
+      paymentMode: sub.paymentMode,
+      orderId: razorpayOrderId,
+      paymentId: razorpayPaymentId,
+      signature: razorpaySignature,
+    });
+  } catch (err) {
+    return res.status(400).json({ error: err.message });
   }
 
   const durationDays = sub.plan?.durationDays || 30;
@@ -164,7 +134,7 @@ router.post('/verify', authenticate, async (req, res) => {
       status: 'active',
       startsAt,
       endsAt,
-      razorpayPaymentId: razorpayPaymentId || `pay_dev_${crypto.randomBytes(5).toString('hex')}`,
+      razorpayPaymentId: verified.paymentId,
     },
   });
 

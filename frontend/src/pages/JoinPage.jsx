@@ -2,21 +2,11 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowRight, CheckCircle2, CreditCard, Eye, EyeOff, ShieldCheck } from 'lucide-react';
 import { apiFetch } from '../lib/api';
+import { runGatewayCheckout } from '../lib/checkout';
 import { useAuth } from '../context/AuthContext';
 import BrandLogo from '../components/BrandLogo';
 
 const API_URL = import.meta.env.VITE_API_URL || '';
-
-function loadRazorpayScript() {
-  return new Promise((resolve) => {
-    if (window.Razorpay) return resolve(true);
-    const s = document.createElement('script');
-    s.src = 'https://checkout.razorpay.com/v1/checkout.js';
-    s.onload = () => resolve(true);
-    s.onerror = () => resolve(false);
-    document.body.appendChild(s);
-  });
-}
 
 export default function JoinPage() {
   const [searchParams] = useSearchParams();
@@ -98,47 +88,25 @@ export default function JoinPage() {
         body: JSON.stringify({ planId: selectedPlan.id }),
       });
 
-      if (order.mode === 'sandbox') {
-        setSandboxOrder(order);
-        setStep(3);
-        setLoading(false);
-        return;
-      }
-
-      const loaded = await loadRazorpayScript();
-      if (!loaded) {
-        setError('Could not load Razorpay checkout. Please try again.');
-        setLoading(false);
-        return;
-      }
-
-      const rzp = new window.Razorpay({
-        key: order.keyId,
-        amount: order.amount,
-        currency: order.currency,
-        name: 'LibraFlow Reading Room',
+      await runGatewayCheckout({
+        order,
+        title: 'LibraFlow Reading Room',
         description: `${order.plan.name} (${order.plan.durationDays} days)`,
-        order_id: order.orderId,
-        prefill: { name, email, contact: phone },
-        theme: { color: '#4f46e5' },
-        handler: async (response) => {
-          try {
-            await apiFetch('/subscriptions/verify', {
-              method: 'POST',
-              body: JSON.stringify({
-                razorpayOrderId: response.razorpay_order_id,
-                razorpayPaymentId: response.razorpay_payment_id,
-                razorpaySignature: response.razorpay_signature,
-              }),
-            });
-            await refreshUser();
-            navigate('/my-pass');
-          } catch (err) {
-            setError(err.message);
-          }
+        customer: { name, email, contact: phone },
+        onSandbox: (o) => {
+          setSandboxOrder(o);
+          setStep(3);
         },
+        onVerified: async (payload) => {
+          await apiFetch('/subscriptions/verify', {
+            method: 'POST',
+            body: JSON.stringify(payload),
+          });
+          await refreshUser();
+          navigate('/my-pass');
+        },
+        onError: setError,
       });
-      rzp.open();
     } catch (err) {
       setError(err.message);
     } finally {

@@ -11,18 +11,8 @@ import {
 import { apiFetch } from '../lib/api';
 import { openPrintableInvoice } from '../lib/invoice';
 import { openPrintableIdCard } from '../lib/idCard';
+import { runGatewayCheckout } from '../lib/checkout';
 import { useAuth } from '../context/AuthContext';
-
-function loadRazorpayScript() {
-  return new Promise((resolve) => {
-    if (window.Razorpay) return resolve(true);
-    const s = document.createElement('script');
-    s.src = 'https://checkout.razorpay.com/v1/checkout.js';
-    s.onload = () => resolve(true);
-    s.onerror = () => resolve(false);
-    document.body.appendChild(s);
-  });
-}
 
 export default function StudentPassPage() {
   const { user, refreshUser } = useAuth();
@@ -72,43 +62,23 @@ export default function StudentPassPage() {
         body: JSON.stringify({ planId: plan.id }),
       });
 
-      if (order.mode === 'sandbox') {
-        setSandboxOrder(order);
-        setPayingPlanId(null);
-        return;
-      }
-
-      const loaded = await loadRazorpayScript();
-      if (!loaded) {
-        setError('Could not load Razorpay checkout.');
-        setPayingPlanId(null);
-        return;
-      }
-
-      const rzp = new window.Razorpay({
-        key: order.keyId,
-        amount: order.amount,
-        currency: order.currency,
-        name: user?.library?.name || 'LibraFlow Reading Room',
+      await runGatewayCheckout({
+        order,
+        title: user?.library?.name || 'LibraFlow Reading Room',
         description: `${plan.name} (${plan.durationDays} days)`,
-        order_id: order.orderId,
-        prefill: { name: user?.name, email: user?.email, contact: user?.phone },
-        theme: { color: '#4f46e5' },
-        handler: async (res) => {
+        customer: { name: user?.name, email: user?.email, contact: user?.phone },
+        onSandbox: setSandboxOrder,
+        onVerified: async (payload) => {
           await apiFetch('/subscriptions/verify', {
             method: 'POST',
-            body: JSON.stringify({
-              razorpayOrderId: res.razorpay_order_id,
-              razorpayPaymentId: res.razorpay_payment_id,
-              razorpaySignature: res.razorpay_signature,
-            }),
+            body: JSON.stringify(payload),
           });
           setMsg(`${plan.name} activated!`);
           await refreshUser();
           await loadData();
         },
+        onError: setError,
       });
-      rzp.open();
     } catch (err) {
       setError(err.message);
     } finally {

@@ -171,7 +171,7 @@ export default function LandingPage() {
                   to="/login"
                   className="rounded-xl px-4 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-100"
                 >
-                  Member Login
+                  Login
                 </Link>
                 <Link
                   to="/join"
@@ -221,7 +221,7 @@ export default function LandingPage() {
                 to={user ? portalPath : '/login'}
                 className="rounded-xl border border-slate-200 px-4 py-2.5 text-center text-sm font-semibold text-slate-700"
               >
-                {user ? 'Open My Portal' : 'Member Login'}
+                {user ? 'Open My Portal' : 'Login'}
               </Link>
               {!user && (
                 <Link
@@ -267,7 +267,7 @@ export default function LandingPage() {
                 to={user ? portalPath : '/login'}
                 className="inline-flex items-center rounded-xl border border-indigo-950/15 bg-white px-6 py-3.5 text-sm font-semibold text-brand-950 shadow-xs transition-colors hover:bg-brand-50"
               >
-                {user ? 'Open My Pass' : 'Member Login'}
+                {user ? 'Open My Pass' : 'Login'}
               </Link>
             </div>
 
@@ -567,7 +567,7 @@ export default function LandingPage() {
                 </li>
                 <li>
                   <Link to="/login" className="hover:text-white">
-                    Member Login
+                    Login
                   </Link>
                 </li>
                 <li>

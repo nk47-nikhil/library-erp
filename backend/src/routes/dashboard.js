@@ -104,4 +104,55 @@ router.patch('/library', authenticate, authorize('admin'), async (req, res) => {
   res.json({ library: updated });
 });
 
+router.get('/payment-settings', authenticate, authorize('admin'), async (_req, res) => {
+  const lib = await prisma.library.findFirst({ orderBy: { id: 'asc' } });
+  res.json({
+    paymentGateway: lib?.paymentGateway || 'razorpay',
+    razorpayKeyId: lib?.razorpayKeyId || '',
+    hasRazorpaySecret: Boolean(lib?.razorpayKeySecret),
+    cashfreeAppId: lib?.cashfreeAppId || '',
+    hasCashfreeSecret: Boolean(lib?.cashfreeSecretKey),
+    cashfreeEnv: lib?.cashfreeEnv || 'sandbox',
+  });
+});
+
+router.patch('/payment-settings', authenticate, authorize('admin'), async (req, res) => {
+  const parsed = z
+    .object({
+      paymentGateway: z.enum(['razorpay', 'cashfree']),
+      razorpayKeyId: z.string().trim().optional(),
+      razorpayKeySecret: z.string().trim().optional(),
+      cashfreeAppId: z.string().trim().optional(),
+      cashfreeSecretKey: z.string().trim().optional(),
+      cashfreeEnv: z.enum(['sandbox', 'production']).default('sandbox'),
+    })
+    .safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: 'Invalid payment settings' });
+
+  const lib = await prisma.library.findFirst({ orderBy: { id: 'asc' } });
+  if (!lib) return res.status(404).json({ error: 'Library not found' });
+
+  const d = parsed.data;
+  const updated = await prisma.library.update({
+    where: { id: lib.id },
+    data: {
+      paymentGateway: d.paymentGateway,
+      ...(d.razorpayKeyId !== undefined ? { razorpayKeyId: d.razorpayKeyId || null } : {}),
+      ...(d.razorpayKeySecret ? { razorpayKeySecret: d.razorpayKeySecret } : {}),
+      ...(d.cashfreeAppId !== undefined ? { cashfreeAppId: d.cashfreeAppId || null } : {}),
+      ...(d.cashfreeSecretKey ? { cashfreeSecretKey: d.cashfreeSecretKey } : {}),
+      cashfreeEnv: d.cashfreeEnv,
+    },
+  });
+
+  res.json({
+    paymentGateway: updated.paymentGateway,
+    razorpayKeyId: updated.razorpayKeyId || '',
+    hasRazorpaySecret: Boolean(updated.razorpayKeySecret),
+    cashfreeAppId: updated.cashfreeAppId || '',
+    hasCashfreeSecret: Boolean(updated.cashfreeSecretKey),
+    cashfreeEnv: updated.cashfreeEnv,
+  });
+});
+
 export default router;

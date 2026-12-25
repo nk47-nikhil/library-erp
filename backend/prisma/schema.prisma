@@ -9,16 +9,22 @@ datasource db {
 }
 
 model Library {
-  id         Int      @id @default(autoincrement())
-  name       String
-  code       String   @unique
-  city       String?
-  phone      String?
-  address    String?
-  timings    String?  @default("6:00 AM – 11:00 PM (Open All 7 Days)")
-  totalSeats Int      @default(100) @map("total_seats")
-  isActive   Boolean  @default(true) @map("is_active")
-  createdAt  DateTime @default(now()) @map("created_at")
+  id                Int      @id @default(autoincrement())
+  name              String
+  code              String   @unique
+  city              String?
+  phone             String?
+  address           String?
+  timings           String?  @default("6:00 AM – 11:00 PM (Open All 7 Days)")
+  totalSeats        Int      @default(100) @map("total_seats")
+  paymentGateway    String   @default("razorpay") @map("payment_gateway")
+  razorpayKeyId     String?  @map("razorpay_key_id")
+  razorpayKeySecret String?  @map("razorpay_key_secret")
+  cashfreeAppId     String?  @map("cashfree_app_id")
+  cashfreeSecretKey String?  @map("cashfree_secret_key")
+  cashfreeEnv       String   @default("sandbox") @map("cashfree_env")
+  isActive          Boolean  @default(true) @map("is_active")
+  createdAt         DateTime @default(now()) @map("created_at")
 
   users         User[]
   subscriptions StudentSubscription[]
